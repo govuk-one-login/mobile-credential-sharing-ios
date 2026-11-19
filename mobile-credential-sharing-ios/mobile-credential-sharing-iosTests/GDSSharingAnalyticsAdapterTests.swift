@@ -188,7 +188,8 @@ struct GDSSharingAnalyticsAdapterTests {
             .goBackToDocumentsButton: "Go back to documents",
             .tryAgainWithNewQRCodeButton: "Try again with a new QR code",
             .cancelAndGoBackButton: "Cancel and go back to documents",
-            .goToPhoneSettingsButton: "Go to phone settings"
+            .goToPhoneSettingsButton: "Go to phone settings",
+            .qrScreenshotAlertOkButton: "OK"
         ]
 
         for (event, text) in expected {
