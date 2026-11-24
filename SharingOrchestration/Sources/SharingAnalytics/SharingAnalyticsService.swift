@@ -46,6 +46,7 @@ public enum SharingScreen: Equatable {
     case consent
     case moreAboutDVS
     case detailsShared
+    case readerAuthError
     case genericError
 
     // TODO: DCMAW-17154 Add all other specific errors, then remove this legacy screen
@@ -118,6 +119,12 @@ private extension SharingScreen {
             Details(
                 id: "c2ccd487-c0e0-4ef8-943b-c555c4856a2c",
                 title: AnalyticsCopy("detailsSharedTitle"),
+                screenClass: .resolution
+            )
+        case .readerAuthError:
+            Details(
+                id: "d3e44133-024c-4ce8-84bf-7bed9c01ff96",
+                title: AnalyticsCopy("readerAuthErrorTitle"),
                 screenClass: .resolution
             )
         case .genericError:
