@@ -39,15 +39,19 @@ public enum ScreenClass: String, Equatable {
 
 public enum SharingScreen: Equatable {
     case getReadyToShare
+    case bluetoothPermissionDenied
     case turnOnBluetooth
+    case bluetoothRestricted
     case gettingListOfDetails
     case sharingYourDetails
     case qrCode
     case consent
     case moreAboutDVS
     case detailsShared
-    case readerAuthError
     case genericError
+    case readerAuthError
+    case unfulfillableRequest
+    case bluetoothConnectionError
 
     // TODO: DCMAW-17154 Add all other specific errors, then remove this legacy screen
     case error
@@ -79,10 +83,22 @@ private extension SharingScreen {
                 title: AnalyticsCopy("getReadyToShareTitle"),
                 screenClass: .readiness
             )
+        case .bluetoothPermissionDenied:
+            Details(
+                id: "9b4d6c72-2af5-4f9a-aadd-e9ac3ad1ccb8",
+                title: AnalyticsCopy("bluetoothDeniedTitle"),
+                screenClass: .readiness
+            )
         case .turnOnBluetooth:
             Details(
                 id: "d64962b9-def5-4b13-9c3c-128d51353fe7",
                 title: AnalyticsCopy("turnOnBluetoothTitle"),
+                screenClass: .readiness
+            )
+        case .bluetoothRestricted:
+            Details(
+                id: "19401e1a-55fb-4672-93f7-9e36eb62e22b",
+                title: AnalyticsCopy("bluetoothRestrictedTitle"),
                 screenClass: .readiness
             )
         case .gettingListOfDetails:
@@ -121,20 +137,32 @@ private extension SharingScreen {
                 title: AnalyticsCopy("detailsSharedTitle"),
                 screenClass: .resolution
             )
-        case .readerAuthError:
-            Details(
-                id: "d3e44133-024c-4ce8-84bf-7bed9c01ff96",
-                title: AnalyticsCopy("readerAuthErrorTitle"),
-                screenClass: .resolution
-            )
         case .genericError:
             Details(
                 id: "9bf821af-e8ff-41cf-a311-4b6cec989315",
                 title: AnalyticsCopy("genericErrorTitle"),
                 screenClass: .resolution
             )
+        case .readerAuthError:
+            Details(
+                id: "d3e44133-024c-4ce8-84bf-7bed9c01ff96",
+                title: AnalyticsCopy("readerAuthErrorTitle"),
+                screenClass: .resolution
+            )
+        case .unfulfillableRequest:
+            Details(
+                id: "1c5c61b3-b8d4-4355-9be3-b26440a43b3f",
+                title: AnalyticsCopy("unfulfillableRequestTitle"),
+                screenClass: .resolution
+            )
+        case .bluetoothConnectionError:
+            Details(
+                id: "c70e0a2f-7818-4561-b41a-7dc8528856ae",
+                title: AnalyticsCopy("unfulfillableRequestTitle"),
+                screenClass: .resolution
+            )
         case .error:
-            // Legacy placeholder, used by `ErrorViewController`
+            //TODO: DCMAW-17154 Remove legacy placeholder, used by `ErrorViewController`
             Details(
                 id: "0000",
                 title: AnalyticsCopy("error"),
@@ -149,7 +177,10 @@ public enum SharingEvent: String {
     case close
     case getReadyToShareFindOutHowButton
     case getReadyToShareAllowBluetoothButton
+    case goToPhoneSettingsButton
     case goBackToDocumentsButton
+    case tryAgainWithNewQRCodeButton
+    case cancelAndGoBackButton
     case consentAgreeButton
     case consentCancelButton
     case consentReadAboutButton
@@ -163,16 +194,34 @@ public enum SharingEvent: String {
     /// dedicated key whose copy intentionally omits the item count.
     public var title: AnalyticsCopy {
         switch self {
+        case .cancel:
+            AnalyticsCopy("cancel")
+        case .close:
+            AnalyticsCopy("close")
+        case .getReadyToShareFindOutHowButton:
+            AnalyticsCopy("getReadyToShareFindOutHowButton")
+        case .getReadyToShareAllowBluetoothButton:
+            AnalyticsCopy("getReadyToShareAllowBluetoothButton")
+        case .goToPhoneSettingsButton:
+            AnalyticsCopy("goToPhoneSettingsButton")
+        case .goBackToDocumentsButton:
+            AnalyticsCopy("goBackToDocumentsButton")
+        case .tryAgainWithNewQRCodeButton:
+            AnalyticsCopy("tryAgainWithNewQRCodeButton")
+        case .cancelAndGoBackButton:
+            AnalyticsCopy("cancelAndGoBackButton")
         case .consentAgreeButton:
             AnalyticsCopy("consentAgreeButtonAnalytics")
         case .consentCancelButton:
             AnalyticsCopy("cancelAndGoBackButton")
-        case .consentReadAboutButton, .dvsPrivacyNotice:
-            AnalyticsCopy(rawValue, substitutions: ["dvsAnalyticsName"])
-        case .cancel, .close,
-             .getReadyToShareFindOutHowButton, .getReadyToShareAllowBluetoothButton,
-             .goBackToDocumentsButton, .stopTheCheckButton, .continueWithTheCheckButton:
-            AnalyticsCopy(rawValue)
+        case .consentReadAboutButton:
+            AnalyticsCopy("consentReadAboutButton", substitutions: ["dvsAnalyticsName"])
+        case .dvsPrivacyNotice:
+            AnalyticsCopy("dvsPrivacyNotice", substitutions: ["dvsAnalyticsName"])
+        case .stopTheCheckButton:
+            AnalyticsCopy("stopTheCheckButton")
+        case .continueWithTheCheckButton:
+            AnalyticsCopy("continueWithTheCheckButton")
         }
     }
 }

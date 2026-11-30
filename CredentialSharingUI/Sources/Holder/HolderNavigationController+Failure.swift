@@ -32,6 +32,12 @@ extension HolderNavigationController {
         case .readerAuthentication:
             Logger.log("Failed with ReaderAuth error: \(errorDescription)", level: .error)
             showReaderAuthError(errorDescription: errorDescription)
+        case .unfulfillableRequest:
+            Logger.log("Failed with unfulfillable request: \(errorDescription)", level: .error)
+            showUnfulfillableRequestError(errorDescription: errorDescription)
+        case .bluetoothConnection:
+            Logger.log("Failed with Bluetooth connection error: \(errorDescription)", level: .error)
+            showBluetoothConnectionError(errorDescription: errorDescription)
         case .connectionInterrupted,
              .requestCannotBeUsed,
              .credentialUnavailable,
@@ -74,10 +80,32 @@ extension HolderNavigationController {
         )
     }
 
+    private func showUnfulfillableRequestError(errorDescription: String) {
+        navigateTo(
+            GDSErrorScreen.resolutionFailure(
+                viewModel: ResolutionFailureViewModel.unfulfillableRequest(
+                    errorDescription: errorDescription,
+                    orchestrator: orchestrator,
+                    analyticsService: analyticsService
+                )
+            )
+        )
+    }
+
+    private func showBluetoothConnectionError(errorDescription: String) {
+        navigateTo(
+            GDSErrorScreen.resolutionFailure(
+                viewModel: ResolutionFailureViewModel.bluetoothConnectionError(
+                    errorDescription: errorDescription,
+                    orchestrator: orchestrator,
+                    analyticsService: analyticsService
+                )
+            )
+        )
+    }
+
     private func handleFailure(_ error: SessionError) {
         switch error {
-        case .transportError:
-            navigateToErrorView(error: error)
         case .peerTermination
             where isShowingDetailsShared:
             // Peer terminated while 'details shared' screen is visible — remain on current screen
