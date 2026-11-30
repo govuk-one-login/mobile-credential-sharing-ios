@@ -770,13 +770,13 @@
       }
     },
     "consentSummaryPlural" : {
-      "comment" : "Sharing card header, plural. %1$@ is the detail count, %2$@ the word for details, %3$@ the document name. Welsh puts the word before the count.",
+      "comment" : "Sharing card header, plural. %1$@ is the detail count, %2$@ the word for details, %3$@ the document name.",
       "extractionState" : "manual",
       "localizations" : {
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Byddwch yn rhannu %2$@ %1$@ o'ch %3$@"
+            "value" : "Byddwch yn rhannu %1$@ %2$@ o'ch %3$@"
           }
         },
         "en" : {
