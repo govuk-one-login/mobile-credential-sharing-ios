@@ -158,11 +158,10 @@ private extension SharingScreen {
         case .bluetoothConnectionError:
             Details(
                 id: "c70e0a2f-7818-4561-b41a-7dc8528856ae",
-                title: AnalyticsCopy("unfulfillableRequestTitle"),
+                title: AnalyticsCopy("bluetoothConnectionErrorTitle"),
                 screenClass: .resolution
             )
         case .error:
-            //TODO: DCMAW-17154 Remove legacy placeholder, used by `ErrorViewController`
             Details(
                 id: "0000",
                 title: AnalyticsCopy("error"),
@@ -212,8 +211,6 @@ public enum SharingEvent: String {
             AnalyticsCopy("cancelAndGoBackButton")
         case .consentAgreeButton:
             AnalyticsCopy("consentAgreeButtonAnalytics")
-        case .consentCancelButton:
-            AnalyticsCopy("cancelAndGoBackButton")
         case .consentReadAboutButton:
             AnalyticsCopy("consentReadAboutButton", substitutions: ["dvsAnalyticsName"])
         case .dvsPrivacyNotice:
