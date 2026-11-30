@@ -40,6 +40,7 @@ struct GDSSharingAnalyticsAdapterTests {
     }
 
     @Test("trackScreen forwards each SharingScreen's title and id")
+    // swiftlint:disable:next function_body_length
     func trackScreenMapsAllScreens() throws {
         let screens: [SharingScreen] = [
             .getReadyToShare,
@@ -50,7 +51,8 @@ struct GDSSharingAnalyticsAdapterTests {
             .genericError,
             .readerAuthError,
             .bluetoothOffError,
-            .unfulfillableRequest
+            .unfulfillableRequest,
+            .bluetoothConnectionError
         ]
         for screen in screens {
             let mock = MockGDSAnalyticsService()
@@ -87,6 +89,8 @@ struct GDSSharingAnalyticsAdapterTests {
                 #expect(mock.trackedScreenNames.first == "bluetooth is turned off")
             case .unfulfillableRequest:
                 #expect(mock.trackedScreenNames.first == "details requested not available")
+            case .bluetoothConnectionError:
+                #expect(mock.trackedScreenNames.first == "problem with your bluetooth connection")
             case .error:
                 #expect(mock.trackedScreenNames.first == "error")
             }
@@ -186,6 +190,7 @@ struct GDSSharingAnalyticsAdapterTests {
             .getReadyToShareFindOutHowButton: "Find out how sharing works",
             .getReadyToShareAllowBluetoothButton: "Allow Bluetooth",
             .goBackToDocumentsButton: "Go back to documents",
+            .tryAgainWithNewQRCodeButton: "Try again with a new QR code",
             .cancelAndGoBackButton: "Cancel and go back to documents",
             .goToPhoneSettingsButton: "Go to phone settings"
         ]
