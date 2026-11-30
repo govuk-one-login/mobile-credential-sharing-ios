@@ -75,8 +75,8 @@ final class EngagementViewController: GDSScreen {
         ])
     }
     
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         // Only listen while the QR screen is on screen (i.e. in `.presentingEngagement`).
         NotificationCenter.default.addObserver(
             self,
