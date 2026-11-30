@@ -119,7 +119,7 @@ final class EngagementViewController: GDSScreen {
             title: GDSLocalisedString(stringKey: "qrScreenshotAlertOkButton", bundle: .module).value,
             style: .default
         ) { [weak self] _ in
-            self?.engagementViewModel.analyticsService?.trackEventPopup(.qrScreenshotAlertOkButton)
+            self?.engagementViewModel.analyticsService?.trackEvent(.qrScreenshotAlertOkButton)
         }
         okAction.accessibilityIdentifier = "screenshot-alert-ok-button"
         alert.addAction(okAction)
