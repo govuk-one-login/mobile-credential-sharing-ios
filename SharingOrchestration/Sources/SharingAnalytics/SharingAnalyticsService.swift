@@ -181,7 +181,6 @@ public enum SharingEvent: String {
     case tryAgainWithNewQRCodeButton
     case cancelAndGoBackButton
     case consentAgreeButton
-    case consentCancelButton
     case consentReadAboutButton
     case dvsPrivacyNotice
     case stopTheCheckButton
