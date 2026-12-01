@@ -774,7 +774,7 @@
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "manylion"
+            "value" : "manylyn"
           }
         },
         "en" : {
@@ -906,13 +906,13 @@
       }
     },
     "consentSummaryPlural" : {
-      "comment" : "Sharing card header, plural. %1$@ is the detail count, %2$@ the word for details, %3$@ the document name. Welsh puts the word before the count.",
+      "comment" : "Sharing card header, plural. %1$@ is the detail count, %2$@ the word for details, %3$@ the document name.",
       "extractionState" : "manual",
       "localizations" : {
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Byddwch yn rhannu %2$@ %1$@ o'ch %3$@"
+            "value" : "Byddwch yn rhannu %1$@ %2$@ o'ch %3$@"
           }
         },
         "en" : {
@@ -1498,6 +1498,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Find out which details you need to share"
+          }
+        }
+      }
+    },
+    "qrScreenshotAlertBody" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mae angen i chi ddangos y cod QR yn yr ap. Ni fydd sgrînlun ohono yn gweithio."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You need to show the QR code in the app. A screenshot of it will not work."
+          }
+        }
+      }
+    },
+    "qrScreenshotAlertOkButton" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "qrScreenshotAlertTitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ni allwch ddefnyddio sgrînlun"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You cannot use a screenshot"
           }
         }
       }

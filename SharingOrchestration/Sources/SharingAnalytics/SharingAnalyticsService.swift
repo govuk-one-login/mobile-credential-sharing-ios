@@ -159,6 +159,7 @@ public enum SharingEvent: String {
     case stopTheCheckButton
     case continueWithTheCheckButton
     case continueButton
+    case qrScreenshotAlertOkButton
     
     /// The button's analytics copy: its localisation key plus any analytics-only
     /// substitutions. Reuses the on-screen key where the copy matches, so there
@@ -194,6 +195,8 @@ public enum SharingEvent: String {
             AnalyticsCopy("continueWithTheCheckButton")
         case .continueButton:
             AnalyticsCopy("continue")
+        case .qrScreenshotAlertOkButton:
+            AnalyticsCopy("qrScreenshotAlertOkButton")
         }
     }
 }
