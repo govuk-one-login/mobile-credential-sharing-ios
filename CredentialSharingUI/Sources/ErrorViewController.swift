@@ -44,6 +44,10 @@ class ErrorViewController: UIViewController {
             return (error.errorDescription ?? "Peer Termination", false)
         case .transportError:
             return (error.errorDescription ?? "BLE Disconnected", false)
+        case .portraitMissing:
+            return (error.errorDescription ?? "Portrait missing", false)
+        case .tooManyAgeAttributes:
+            return (error.errorDescription ?? "Too many age attributes", false)
         case .unknown:
             return ("State is currently unknown.", false)
         case .generic(let description):

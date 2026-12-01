@@ -233,6 +233,50 @@ extension ResolutionFailureViewModel {
             analyticsService: analyticsService
         )
     }
+
+    static func missingPortraitError(
+        errorDescription: String,
+        orchestrator: HolderOrchestratorProtocol,
+        analyticsService: SharingAnalyticsService? = nil
+    ) -> ResolutionFailureViewModel {
+        ResolutionFailureViewModel(
+            screen: .missingPortraitError,
+            bodyKeys: ["missingPortraitErrorBody1", "missingPortraitErrorBody2", "missingPortraitErrorBody3"],
+            buttons: [
+                FailureButton(
+                    titleKey: "goBackToDocumentsButton",
+                    event: .goBackToDocumentsButton,
+                    accessibilityIdentifier: "missing-portrait-go-back-button",
+                    action: { orchestrator.userDidFinish() }
+                )
+            ],
+            errorDescription: errorDescription,
+            analyticsService: analyticsService
+        )
+    }
+
+    /// The "Invalid request" screen shown when the verifier's request contained
+    /// more than two `age_over_NN` attributes.
+    static func tooManyAgeAttributesError(
+        errorDescription: String,
+        orchestrator: HolderOrchestratorProtocol,
+        analyticsService: SharingAnalyticsService? = nil
+    ) -> ResolutionFailureViewModel {
+        ResolutionFailureViewModel(
+            screen: .tooManyAgeAttributesError,
+            bodyKeys: ["tooManyAgeAttributesErrorBody1", "tooManyAgeAttributesErrorBody2"],
+            buttons: [
+                FailureButton(
+                    titleKey: "goBackToDocumentsButton",
+                    event: .goBackToDocumentsButton,
+                    accessibilityIdentifier: "too-many-age-attributes-go-back-button",
+                    action: { orchestrator.userDidFinish() }
+                )
+            ],
+            errorDescription: errorDescription,
+            analyticsService: analyticsService
+        )
+    }
 }
 
 /// Lightweight description of a failure screen's button
