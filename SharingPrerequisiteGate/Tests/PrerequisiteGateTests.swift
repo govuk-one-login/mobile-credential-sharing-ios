@@ -233,6 +233,24 @@ struct PrerequisiteGateTests {
         #expect(completionCalled == false)
     }
     
+    @Test("blePeripheralTransportDidFinishSending does not call completion")
+    func didFinishSendingDoesNotCallCompletion() {
+        // Given
+        var completionCalled = false
+        let pendingBluetoothCompletion = {
+            completionCalled = true
+        }
+        
+        #expect(completionCalled == false)
+        _ = sut.evaluatePrerequisites(for: [.bluetooth], completion: pendingBluetoothCompletion)
+        
+        // When
+        sut.blePeripheralTransportDidFinishSending()
+        
+        // Then
+        #expect(completionCalled == false)
+    }
+    
     // MARK: - Camera Evaluation Tests
     
     @Test("Unsupported camera hardware returns an unrecoverable missing prerequisite")
