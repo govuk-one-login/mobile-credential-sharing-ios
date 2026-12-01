@@ -19,6 +19,10 @@ public indirect enum SessionError: LocalizedError, Equatable, Hashable, Sendable
     case transportError
     /// The device's Bluetooth was turned off while a session was in progress.
     case bluetoothTurnedOff
+    /// The received request did not include the portrait attribute.
+    case portraitMissing
+    /// The received request contained more than two `age_over_NN` attributes.
+    case tooManyAgeAttributes
     case unknown
     case generic(String)
     
@@ -44,6 +48,10 @@ public indirect enum SessionError: LocalizedError, Equatable, Hashable, Sendable
             "BLE connection dropped, or the remote device became unreachable"
         case .bluetoothTurnedOff:
             "Bluetooth was turned off during the session"
+        case .portraitMissing:
+            "The received request did not include the portrait attribute"
+        case .tooManyAgeAttributes:
+            "The received request contained more than two age_over_NN attributes"
         case .unknown:
             "Unknown error"
         case .generic(let description):

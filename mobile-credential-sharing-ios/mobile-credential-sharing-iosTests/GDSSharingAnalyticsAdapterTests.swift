@@ -52,7 +52,9 @@ struct GDSSharingAnalyticsAdapterTests {
             .readerAuthError,
             .bluetoothOffError,
             .unfulfillableRequest,
-            .bluetoothConnectionError
+            .bluetoothConnectionError,
+            .missingPortraitError,
+            .tooManyAgeAttributesError
         ]
         for screen in screens {
             let mock = MockGDSAnalyticsService()
@@ -91,6 +93,8 @@ struct GDSSharingAnalyticsAdapterTests {
                 #expect(mock.trackedScreenNames.first == "details requested not available")
             case .bluetoothConnectionError:
                 #expect(mock.trackedScreenNames.first == "problem with your bluetooth connection")
+            case .missingPortraitError, .tooManyAgeAttributesError:
+                #expect(mock.trackedScreenNames.first == "invalid request")
             case .error:
                 #expect(mock.trackedScreenNames.first == "error")
             }
