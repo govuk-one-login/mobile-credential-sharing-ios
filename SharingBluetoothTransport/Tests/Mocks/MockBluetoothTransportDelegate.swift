@@ -8,6 +8,7 @@ class MockBluetoothTransportDelegate: BluetoothTransportDelegate {
     var didCallDidReceiveMessageData: Bool = false
     var receivedMessageData: Data?
     var didCallDidFail: Bool = false
+    var receivedError: BluetoothTransportError?
     var didReceiveMessageEndRequest: Bool = false
     var didCallDidFinishSending: Bool = false
     var didCallDidDiscover: Bool = false
@@ -19,6 +20,7 @@ class MockBluetoothTransportDelegate: BluetoothTransportDelegate {
     
     func bluetoothTransportDidFail(with error: BluetoothTransportError) {
         didCallDidFail = true
+        receivedError = error
     }
     
     func bluetoothTransportDidStartAdvertising() {
