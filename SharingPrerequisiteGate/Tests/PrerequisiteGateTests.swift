@@ -137,7 +137,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportDidPowerOn()
+        sut.blePeripheralTransportDidPowerOn()
         
         // Then
         #expect(completionCalled == true)
@@ -155,7 +155,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportDidFail(with: .peripheral(.unknown))
+        sut.blePeripheralTransportDidFail(with: .unknown)
         
         // Then
         #expect(completionCalled == true)
@@ -173,7 +173,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(for: [.bluetooth], completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportDidStartAdvertising()
+        sut.blePeripheralTransportDidStartAdvertising()
         
         // Then
         #expect(completionCalled == false)
@@ -191,7 +191,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(for: [.bluetooth], completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportConnectionDidConnect()
+        sut.blePeripheralTransportConnectionDidConnect()
         
         // Then
         #expect(completionCalled == false)
@@ -209,7 +209,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(for: [.bluetooth], completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportDidReceiveMessageData(Data())
+        sut.blePeripheralTransportDidReceiveMessageData(Data())
         
         // Then
         #expect(completionCalled == false)
@@ -227,7 +227,7 @@ struct PrerequisiteGateTests {
         _ = sut.evaluatePrerequisites(for: [.bluetooth], completion: pendingBluetoothCompletion)
         
         // When
-        sut.bluetoothTransportDidReceiveMessageEndRequest()
+        sut.blePeripheralTransportDidReceiveMessageEndRequest()
         
         // Then
         #expect(completionCalled == false)
