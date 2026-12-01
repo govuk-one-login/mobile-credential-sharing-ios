@@ -2,8 +2,18 @@ import CoreBluetooth
 import Foundation
 import SharingLogging
 
+public protocol BlePeripheralTransportDelegate: AnyObject {
+    func blePeripheralTransportDidPowerOn()
+    func blePeripheralTransportDidStartAdvertising()
+    func blePeripheralTransportConnectionDidConnect()
+    func blePeripheralTransportDidReceiveMessageData(_ messageData: Data)
+    func blePeripheralTransportDidReceiveMessageEndRequest()
+    func blePeripheralTransportDidFinishSending()
+    func blePeripheralTransportDidFail(with error: PeripheralError)
+}
+
 public protocol BlePeripheralTransportProtocol: AnyObject {
-    var delegate: BluetoothTransportDelegate? { get set }
+    var delegate: BlePeripheralTransportDelegate? { get set }
     func peripheralManagerState() -> CBManagerState
     func startAdvertising()
     func endSession(andNotify: Bool)
@@ -13,7 +23,7 @@ public protocol BlePeripheralTransportProtocol: AnyObject {
 public final class BlePeripheralTransport: NSObject, BlePeripheralTransportProtocol {
     public static let defaultMaxReceiveBufferSize = 64 * 1024
     
-    public weak var delegate: BluetoothTransportDelegate?
+    public weak var delegate: BlePeripheralTransportDelegate?
 
     private(set) var subscribedCentral: BluetoothCentralProtocol?
     private(set) var characteristicData: [CharacteristicType: Data] = [:]
@@ -131,7 +141,7 @@ public extension BlePeripheralTransport {
         }
         
         Logger.log("Final payload of data with 0x00 header sent: \(payload)")
-        delegate?.bluetoothTransportDidFinishSending()
+        delegate?.blePeripheralTransportDidFinishSending()
     }
 
     func tearDownService() {
@@ -167,7 +177,7 @@ public extension BlePeripheralTransport {
     }
 
     internal func onError(_ error: PeripheralError) {
-        delegate?.bluetoothTransportDidFail(with: .peripheral(error))
+        delegate?.blePeripheralTransportDidFail(with: error)
         Logger.log(error.errorDescription ?? "Peripheral error", level: .error)
     }
 
@@ -192,7 +202,7 @@ extension BlePeripheralTransport {
         case .allowedAlways:
             switch peripheral.state {
             case .poweredOn:
-                delegate?.bluetoothTransportDidPowerOn()
+                delegate?.blePeripheralTransportDidPowerOn()
             case .unknown, .resetting, .unsupported, .unauthorized, .poweredOff:
                 onError(.notPoweredOn(peripheral.state))
             @unknown default:
@@ -228,7 +238,7 @@ extension BlePeripheralTransport {
             onError(.startAdvertisingError(error.localizedDescription))
         } else {
             Logger.log("Advertising started: \(peripheral.isAdvertising)")
-            delegate?.bluetoothTransportDidStartAdvertising()
+            delegate?.blePeripheralTransportDidStartAdvertising()
         }
     }
 
@@ -249,7 +259,7 @@ extension BlePeripheralTransport {
 
         Logger.log("Central did subscribe to characteristic: \(characteristic.uuid), advertising: \(peripheral.isAdvertising)")
         // Check if both chars have been subscribed to before forwarding to delegate?
-        delegate?.bluetoothTransportConnectionDidConnect()
+        delegate?.blePeripheralTransportConnectionDidConnect()
     }
 
     func handleDidReceiveWrite(
@@ -280,7 +290,7 @@ extension BlePeripheralTransport {
             Logger.log("GATT received write request 0x02 on State")
             peripheral.respond(to: request, withResult: .success)
             connectionEstablished = false
-            delegate?.bluetoothTransportDidReceiveMessageEndRequest()
+            delegate?.blePeripheralTransportDidReceiveMessageEndRequest()
         } else {
             peripheral
                 .respond(to: request, withResult: .requestNotSupported)
@@ -289,7 +299,7 @@ extension BlePeripheralTransport {
     
     func handleDidUnsubscribe() {
         guard connectionEstablished else { return }
-        delegate?.bluetoothTransportDidFail(with: .peripheral(.connectionTerminated))
+        delegate?.blePeripheralTransportDidFail(with: .connectionTerminated)
     }
     
     func handleManagerIsReady() {
@@ -346,7 +356,7 @@ extension BlePeripheralTransport {
             Logger.log(
                 "Full message received (\(fullMessage.count)/\(maxReceiveBufferSize) bytes)"
             )
-            delegate?.bluetoothTransportDidReceiveMessageData(fullMessage)
+            delegate?.blePeripheralTransportDidReceiveMessageData(fullMessage)
         default:
             onError(
                 .clientToServerError(
