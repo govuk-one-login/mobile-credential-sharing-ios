@@ -53,6 +53,29 @@ final class NetworkClientCRLFetcher: CRLDataFetching, @unchecked Sendable {
         values.isExcludedFromBackup = true
         try? directory.setResourceValues(values)
 
-        return URLCache(memoryCapacity: memoryCapacity, diskCapacity: diskCapacity, directory: directory)
+        return CRLURLCache(memoryCapacity: memoryCapacity, diskCapacity: diskCapacity, directory: directory)
+    }
+}
+
+/// A cache that stores only successful (2xx) responses.
+///
+/// A CRL host can answer an error such as 403 or 404 with caching headers, and `URLCache` would store
+/// it under the same URL, replacing the CRL we hold. Then the stale copy that `CRLProvider.getCRL`
+/// falls back to when a request fails would be gone. Refusing to store error responses keeps the
+/// last good CRL until a newer successful response replaces it.
+final class CRLURLCache: URLCache {
+    override func storeCachedResponse(_ cachedResponse: CachedURLResponse, for request: URLRequest) {
+        guard Self.isSuccess(cachedResponse) else { return }
+        super.storeCachedResponse(cachedResponse, for: request)
+    }
+
+    override func storeCachedResponse(_ cachedResponse: CachedURLResponse, for dataTask: URLSessionDataTask) {
+        guard Self.isSuccess(cachedResponse) else { return }
+        super.storeCachedResponse(cachedResponse, for: dataTask)
+    }
+
+    private static func isSuccess(_ cachedResponse: CachedURLResponse) -> Bool {
+        guard let response = cachedResponse.response as? HTTPURLResponse else { return false }
+        return (200..<300).contains(response.statusCode)
     }
 }
