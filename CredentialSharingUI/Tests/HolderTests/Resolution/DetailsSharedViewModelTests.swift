@@ -13,8 +13,6 @@ struct DetailsSharedViewModelTests {
     let mockAnalyticsService = MockSharingAnalyticsService()
 
     private func makeSUT() -> ResolutionViewController {
-        // Mirrors production: the Details-shared screen is built from a
-        // .detailsShared resolution result.
         ResolutionViewController(
             presentation: .init(result: .detailsShared),
             orchestrator: mockOrchestrator,
@@ -37,23 +35,36 @@ struct DetailsSharedViewModelTests {
         #expect(viewModel.body.isEmpty == false)
     }
 
-    @Test("Body contains a tick icon, title and a single combined body paragraph")
+    @Test("Body contains a grouped success icon and title, and two separate body sentences")
     func bodyComposition() throws {
         let sut = makeSUT()
         let viewModel = try #require(sut.viewModel as? DetailsSharedViewModel)
 
         #expect(viewModel.body.count == 3)
 
-        let tickIcon = try #require(viewModel.body[0] as? GDSImageViewModel)
-        #expect(tickIcon.accessibilityIdentifier == "details-shared-tick-icon")
+        let group = try #require(viewModel.body[0] as? SuccessIconTitleViewModel)
+        #expect(group.accessibilityIdentifier == "details-shared-icon-title")
+        #expect(group.accessibilityTraits == .header)
+        #expect(group.icon.accessibilityIdentifier == "details-shared-tick-icon")
+        #expect(group.title.accessibilityIdentifier == "details-shared-title")
+        #expect(group.title.accessibilityTraits == .header)
 
-        let title = try #require(viewModel.body[1] as? GDSTextViewModel)
-        #expect(title.accessibilityIdentifier == "details-shared-title")
-        #expect(title.accessibilityTraits == .header)
+        // Each sentence is its own text view, so VoiceOver reads them separately.
+        let body1 = try #require(viewModel.body[1] as? GDSTextViewModel)
+        #expect(body1.accessibilityIdentifier == "details-shared-body-1")
+        let body2 = try #require(viewModel.body[2] as? GDSTextViewModel)
+        #expect(body2.accessibilityIdentifier == "details-shared-body-2")
+    }
 
-        // One text view so VoiceOver reads both sentences as a single element.
-        let body = try #require(viewModel.body[2] as? GDSTextViewModel)
-        #expect(body.accessibilityIdentifier == "details-shared-body")
+    @Test("Icon and title are grouped with the 'Success' prefix and the Details shared title")
+    func iconAndTitleUseExpectedCopy() throws {
+        let sut = makeSUT()
+        let viewModel = try #require(sut.viewModel as? DetailsSharedViewModel)
+        let group = try #require(viewModel.body[0] as? SuccessIconTitleViewModel)
+
+        // VoiceOver behaviour of the component is covered by SuccessIconTitleViewTests.
+        #expect(group.accessibilityPrefix.stringKey == "successIconLabel")
+        #expect(group.accessibilityTitle.stringKey == "detailsSharedTitle")
     }
 
     @Test("Movable footer contains the single pinned primary 'Go back to documents' button")
@@ -110,18 +121,6 @@ struct DetailsSharedViewModelTests {
         let sut = makeSUT()
         let viewModel = try #require(sut.viewModel as? DetailsSharedViewModel)
         #expect(viewModel.didDismiss == nil)
-    }
-
-    @Test("didAppear action is configured for screen view tracking")
-    func didAppearConfigured() throws {
-        let sut = makeSUT()
-        let viewModel = try #require(sut.viewModel as? DetailsSharedViewModel)
-        // The action must be present so the screenView event fires on appear.
-        if case .action = viewModel.didAppear {
-            // Expected
-        } else {
-            Issue.record("Expected a synchronous didAppear action")
-        }
     }
 
     @Test("didAppear dispatches a screenView event for the Details Shared screen")
