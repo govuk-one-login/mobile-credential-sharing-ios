@@ -16,6 +16,12 @@ enum SnapshotSupport {
 
         var testDescription: String { rawValue }
 
+        /// Variants where content is expected to scroll, so the bottom of the screen is
+        /// snapshotted as well as the top.
+        var capturesScrolledViewport: Bool {
+            self == .landscape || self == .largeText
+        }
+
         /// Variants to snapshot for the process language. English covers every variant; Welsh only
         /// needs the default (light, portrait, standard text) since it exists to check string copy.
         static var applicable: [Variant] {
@@ -103,33 +109,71 @@ enum SnapshotSupport {
             return
         }
 
-        let failure = verifySnapshot(
-            of: viewController,
-            as: .image(
-                on: variant.config,
-                precision: precision,
-                perceptualPrecision: perceptualPrecision
-            ),
-            named: "\(name)-\(variant.rawValue)-\(language.rawValue)",
-            snapshotDirectory: directory(mirroring: sourceFolder),
-            fileID: fileID,
-            file: filePath,
-            testName: testName,
-            line: line,
-            column: column
-        )
-
-        if let failure {
-            Issue.record(
-                Comment(rawValue: failure),
-                sourceLocation: SourceLocation(
-                    fileID: "\(fileID)",
-                    filePath: "\(filePath)",
-                    line: Int(line),
-                    column: Int(column)
-                )
+        func verify(suffix: String) {
+            let failure = verifySnapshot(
+                of: viewController,
+                as: .image(
+                    on: variant.config,
+                    precision: precision,
+                    perceptualPrecision: perceptualPrecision
+                ),
+                named: "\(name)-\(suffix)-\(language.rawValue)",
+                snapshotDirectory: directory(mirroring: sourceFolder),
+                fileID: fileID,
+                file: filePath,
+                testName: testName,
+                line: line,
+                column: column
             )
+
+            if let failure {
+                Issue.record(
+                    Comment(rawValue: failure),
+                    sourceLocation: SourceLocation(
+                        fileID: "\(fileID)",
+                        filePath: "\(filePath)",
+                        line: Int(line),
+                        column: Int(column)
+                    )
+                )
+            }
         }
+
+        // The viewport as the user first sees it.
+        verify(suffix: variant.rawValue)
+
+        // Where content scrolls (e.g. the movable footer moves into the scroll view at large
+        // text sizes and in landscape), also capture the viewport scrolled to the bottom.
+        // The view keeps its real size so the layout matches what a user sees.
+        if variant.capturesScrolledViewport, scrollToBottom(of: viewController) {
+            verify(suffix: "\(variant.rawValue)-scrolled")
+        }
+    }
+
+    /// Scrolls the first scroll view found to its maximum offset.
+    /// - Returns: `false` when there's nothing to scroll (the content already fits), in which
+    ///   case a second snapshot would duplicate the first.
+    ///
+    /// The first snapshot has already hosted and laid out the view, so `contentSize` is known.
+    @MainActor
+    private static func scrollToBottom(of viewController: UIViewController) -> Bool {
+        guard let scrollView = firstScrollView(in: viewController.view) else { return false }
+
+        let maxOffsetY = scrollView.contentSize.height
+            + scrollView.adjustedContentInset.bottom
+            - scrollView.bounds.height
+        guard maxOffsetY > 0 else { return false }
+
+        scrollView.contentOffset = CGPoint(x: 0, y: maxOffsetY)
+        return true
+    }
+
+    private static func firstScrollView(in view: UIView) -> UIScrollView? {
+        if let scrollView = view as? UIScrollView { return scrollView }
+        for subview in view.subviews {
+            if let match = firstScrollView(in: subview) { return match }
+        }
+        return nil
     }
 
     /// Folder holding reference images, mirroring `CredentialSharingUI/Sources`.
