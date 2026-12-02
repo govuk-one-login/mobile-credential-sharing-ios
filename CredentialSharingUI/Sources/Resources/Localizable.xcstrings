@@ -991,19 +991,34 @@
         }
       }
     },
-    "detailsSharedBody" : {
-      "extractionState" : "migrated",
+    "detailsSharedBody2" : {
       "localizations" : {
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bydd y person yn gwirio'r manylion rydych wedi'u rhannu.\n\nBydd eich cysylltiad Bluetooth gyda hwy nawr yn dod i ben."
+            "value" : "Bydd eich cysylltiad Bluetooth gyda hwy nawr yn dod i ben."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The person will check the details you shared.\n\nYour Bluetooth connection with them will now end."
+            "value" : "Your Bluetooth connection with them will now end."
+          }
+        }
+      }
+    },
+    "detailsSharedBody1" : {
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bydd y person yn gwirio'r manylion rydych wedi'u rhannu."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The person will check the details you shared."
           }
         }
       }
@@ -1020,6 +1035,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Details shared"
+          }
+        }
+      }
+    },
+    "successIconLabel" : {
+      "comment" : "VoiceOver prefix for the Details shared success icon. Read with the title as one element: \"<prefix>: <title>\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llwyddiant"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Success"
           }
         }
       }

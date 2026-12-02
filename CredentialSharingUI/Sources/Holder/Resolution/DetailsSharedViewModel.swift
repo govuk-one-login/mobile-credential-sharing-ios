@@ -57,30 +57,50 @@ struct DetailsSharedViewModel: GDSScreenViewModel, BaseViewModel {
             imageColour: DesignSystem.Color.Icons.success,
             contentMode: .center,
             accessibilityIdentifier: "details-shared-tick-icon",
-            verticalPadding: .vertical(0)
+            verticalPadding: .vertical(0),
+            horizontalPadding: .horizontal(0)
         )
 
+        let titleText = GDSLocalisedString(stringKey: "detailsSharedTitle", bundle: .module)
         let title = GDSTextViewModel(
-            title: GDSLocalisedString(stringKey: "detailsSharedTitle", bundle: .module),
+            title: titleText,
             titleFont: DesignSystem.Font.Base.largeTitleBold,
             alignment: .center,
             accessibilityTraits: .header,
             accessibilityIdentifier: "details-shared-title",
-            // 16pt gap above the title (between the icon and the title).
+            verticalPadding: .vertical(0)
+        )
+
+        // Icon and title are one VoiceOver element: "Success: Details shared".
+        let iconAndTitle = SuccessIconTitleViewModel(
+            icon: tickIcon,
+            title: title,
+            accessibilityPrefix: GDSLocalisedString(
+                stringKey: "successIconLabel",
+                bundle: .module
+            ),
+            accessibilityTitle: titleText,
+            accessibilityIdentifier: "details-shared-icon-title",
+            horizontalPadding: .horizontal(DesignSystem.Spacing.default)
+        )
+
+        let body1Text = GDSTextViewModel(
+            title: GDSLocalisedString(stringKey: "detailsSharedBody1", bundle: .module),
+            titleFont: DesignSystem.Font.Base.body,
+            alignment: .center,
+            accessibilityIdentifier: "details-shared-body-1",
             verticalPadding: .top(DesignSystem.Spacing.default)
         )
 
-        // One text view so VoiceOver reads both sentences as a single element.
-        let bodyText = GDSTextViewModel(
-            title: GDSLocalisedString(stringKey: "detailsSharedBody", bundle: .module),
+        let body2Text = GDSTextViewModel(
+            title: GDSLocalisedString(stringKey: "detailsSharedBody2", bundle: .module),
             titleFont: DesignSystem.Font.Base.body,
             alignment: .center,
-            accessibilityIdentifier: "details-shared-body",
-            // 16pt gap above the body (between the title and the subtitle).
-            verticalPadding: .vertical(DesignSystem.Spacing.default)
+            accessibilityIdentifier: "details-shared-body-2",
+            verticalPadding: .top(DesignSystem.Spacing.default)
         )
 
-        return [tickIcon, title, bodyText]
+        return [iconAndTitle, body1Text, body2Text]
     }
 
     private static func makeGoBackButton(
