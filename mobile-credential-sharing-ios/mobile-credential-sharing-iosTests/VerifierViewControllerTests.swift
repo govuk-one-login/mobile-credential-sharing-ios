@@ -128,6 +128,15 @@ struct VerifierViewControllerTests {
                     .init(attribute: .title, intentToRetain: true)
                 ]
             )
+        case .portraitAndThreeAgeOvers:
+            return AttributeGroup(
+                mdlAttributes: [
+                    .init(attribute: .portrait, intentToRetain: false),
+                    .init(attribute: .ageOver(18), intentToRetain: false),
+                    .init(attribute: .ageOver(21), intentToRetain: false),
+                    .init(attribute: .ageOver(25), intentToRetain: false)
+                ]
+            )
         }
     }
 
