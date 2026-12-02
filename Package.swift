@@ -77,7 +77,8 @@ let package = Package(
         .target(
             name: "CRLProvider",
             dependencies: [
-                .product(name: "Networking", package: "mobile-ios-networking")
+                .product(name: "Networking", package: "mobile-ios-networking"),
+                .product(name: "X509", package: "swift-certificates")
             ],
             path: "CRLProvider/Sources"
         ),

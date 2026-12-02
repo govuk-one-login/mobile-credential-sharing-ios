@@ -54,12 +54,13 @@ public final class CRLProvider: CRLProviderProtocol {
         return .ready
     }
    
-    /// Supplies the bytes of the CRL at `url`.
+    /// Supplies the decoded CRL at `url`.
     ///
     /// The cache does the freshness work: with the default policy a stored response is reused while
     /// its own `max-age` allows, and otherwise revalidated with the server. If the request fails, or
     /// the server answers with a non-success status, any stored copy is returned, however old.
-    /// Only if nothing is stored is the result `.unavailable`.
+    /// Only if nothing is stored is the result `.unavailable`. Bytes that cannot be decoded as a CRL
+    /// give `.malformed`.
     ///
     /// URLs passed here are never added to ``prefetchURLs``.
     ///
@@ -70,7 +71,7 @@ public final class CRLProvider: CRLProviderProtocol {
         let policy: URLRequest.CachePolicy = forceRevalidation ? .reloadRevalidatingCacheData : .useProtocolCachePolicy
 
         do {
-            return .available(try await fetcher.data(for: URLRequest(url: url, cachePolicy: policy)))
+            return Self.decode(try await fetcher.data(for: URLRequest(url: url, cachePolicy: policy)))
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled {
                 throw error
@@ -78,7 +79,7 @@ public final class CRLProvider: CRLProviderProtocol {
             // The request failed: fall back to whatever is stored. This never touches the network.
             let storedOnly = URLRequest(url: url, cachePolicy: .returnCacheDataDontLoad)
             if let stored = try? await fetcher.data(for: storedOnly) {
-                return .available(stored)
+                return Self.decode(stored)
             }
             
             /// A transport error (offline, timeout, …) is a network failure; anything else, including a
@@ -86,6 +87,13 @@ public final class CRLProvider: CRLProviderProtocol {
             let lookupFailure: CRLLookupFailure = error is URLError ? .network : .response
             return .unavailable(lookupFailure)
         }
+    }
+
+    /// Decodes CRL bytes. Only the encoding is checked: the list is not authenticated, and its dates
+    /// and extensions are left for `CoseVerification` to evaluate.
+    private static func decode(_ data: Data) -> CRLLookup {
+        guard let crl = try? ParsedCRL(derEncoded: data) else { return .malformed }
+        return .available(crl)
     }
 }
 
@@ -99,7 +107,9 @@ public enum CRLConfigurationError: Error, Equatable, Sendable {
 }
 
 enum CRLLookup: Sendable, Equatable {
-    case available(Data)
+    case available(ParsedCRL)
+    /// CRL bytes were obtained but cannot be decoded as a CRL.
+    case malformed
     case unavailable(CRLLookupFailure)
 }
 
