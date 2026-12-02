@@ -56,6 +56,10 @@ let package = Package(
         .package(
             url: "https://github.com/govuk-one-login/mobile-ios-networking",
             .upToNextMajor(from: "4.7.0")
+        ),
+        .package(
+            url: "https://github.com/pointfreeco/swift-snapshot-testing",
+            from: "1.19.7"
         )
     ],
     targets: [
@@ -238,9 +242,12 @@ let package = Package(
             name: "CredentialSharingUITests",
             dependencies: [
                 "CredentialSharingUI",
-                "CredentialSharingTestFixtures"
+                "CredentialSharingTestFixtures",
+                .product(name: "SnapshotTesting", package: "swift-snapshot-testing")
             ],
-            path: "CredentialSharingUI/Tests"
+            path: "CredentialSharingUI/Tests",
+            // Reference images for snapshot tests live alongside the tests; they are not resources.
+            exclude: ["Snapshots"]
         ),
         .testTarget(
             name: "ISO18013-6Tests",
