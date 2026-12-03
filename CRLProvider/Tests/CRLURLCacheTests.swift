@@ -31,6 +31,70 @@ struct CRLURLCacheTests {
         #expect(cache.cachedResponse(for: request)?.data == Data("new".utf8))
     }
 
+    // MARK: - Revalidating responses without max-age
+
+    @Test("A response with max-age is stored as the server sent it")
+    func keepsResponsesWithMaxAge() throws {
+        let cache = makeCache()
+
+        cache.storeCachedResponse(
+            try cachedResponse(status: 200, body: "good", url: url, headers: ["Cache-Control": "public, max-age=3600"]),
+            for: request
+        )
+
+        let stored = try #require(cache.cachedResponse(for: request)?.response as? HTTPURLResponse)
+        #expect(stored.value(forHTTPHeaderField: "Cache-Control") == "public, max-age=3600")
+    }
+
+    @Test("A response with s-maxage is stored as the server sent it")
+    func keepsResponsesWithSharedMaxAge() throws {
+        let cache = makeCache()
+
+        cache.storeCachedResponse(
+            try cachedResponse(status: 200, body: "good", url: url, headers: ["Cache-Control": "s-maxage=60"]),
+            for: request
+        )
+
+        let stored = try #require(cache.cachedResponse(for: request)?.response as? HTTPURLResponse)
+        #expect(stored.value(forHTTPHeaderField: "Cache-Control") == "s-maxage=60")
+    }
+
+    @Test("A response without max-age is stored to revalidate, keeping its validators", arguments: [
+        ["ETag": "\"v1\"", "Last-Modified": "Wed, 21 Oct 2026 07:28:00 GMT"],
+        ["Cache-Control": "public", "ETag": "\"v1\""],
+        ["Expires": "Wed, 21 Oct 2099 07:28:00 GMT", "ETag": "\"v1\""],
+        ["Cache-Control": "public", "Expires": "Wed, 21 Oct 2099 07:28:00 GMT", "Last-Modified": "Wed, 21 Oct 2026 07:28:00 GMT"]
+    ])
+    func revalidatesResponsesWithoutMaxAge(headers: [String: String]) throws {
+        let cache = makeCache()
+
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url, headers: headers), for: request)
+
+        let stored = try #require(cache.cachedResponse(for: request))
+        let response = try #require(stored.response as? HTTPURLResponse)
+        #expect(stored.data == Data("good".utf8))
+        #expect(response.value(forHTTPHeaderField: "Cache-Control") == "max-age=0")
+        #expect(response.value(forHTTPHeaderField: "Expires") == nil)
+        #expect(response.value(forHTTPHeaderField: "ETag") == headers["ETag"])
+        #expect(response.value(forHTTPHeaderField: "Last-Modified") == headers["Last-Modified"])
+    }
+
+    @Test("The data task variant also stores a response without max-age to revalidate")
+    func dataTaskVariantRevalidatesResponsesWithoutMaxAge() throws {
+        let cache = makeCache()
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let task = session.dataTask(with: request)
+
+        cache.storeCachedResponse(
+            try cachedResponse(status: 200, body: "good", url: url, headers: ["ETag": "\"v1\""]),
+            for: task
+        )
+
+        let response = try #require(cache.cachedResponse(for: request)?.response as? HTTPURLResponse)
+        #expect(response.value(forHTTPHeaderField: "Cache-Control") == "max-age=0")
+    }
+
     // MARK: - Ignoring error responses
 
     @Test("Non-success responses are not stored", arguments: [404, 403, 500, 304])
@@ -100,12 +164,17 @@ private func makeCache() -> CRLURLCache {
 }
 
 /// A response that would be cacheable if stored, so a test fails only because of the status code.
-private func cachedResponse(status: Int, body: String, url: URL) throws -> CachedURLResponse {
+private func cachedResponse(
+    status: Int,
+    body: String,
+    url: URL,
+    headers: [String: String] = ["Cache-Control": "max-age=60"]
+) throws -> CachedURLResponse {
     let response = try #require(HTTPURLResponse(
         url: url,
         statusCode: status,
         httpVersion: nil,
-        headerFields: ["Cache-Control": "max-age=60"]
+        headerFields: headers
     ))
     return CachedURLResponse(response: response, data: Data(body.utf8))
 }
