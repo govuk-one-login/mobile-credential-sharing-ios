@@ -62,9 +62,6 @@ struct ParsedCRL: Sendable, Equatable {
     let signaturePaddingBits: Int
 }
 
-/// The CRL number extension, `id-ce-cRLNumber`.
-private let crlNumberOID: ASN1ObjectIdentifier = [2, 5, 29, 20]
-
 extension ParsedCRL {
     private struct TBS {
         var version: Int?
@@ -147,7 +144,7 @@ extension ParsedCRL {
                 nextUpdate: nextUpdate,
                 revoked: revoked,
                 extensions: extensions,
-                crlNumber: try extensions.first { $0.oid == crlNumberOID }.map(Self.parseCRLNumber)
+                crlNumber: try extensions.first { $0.oid == ASN1ObjectIdentifier.crlNumberOID }.map(Self.parseCRLNumber)
             )
         }
     }
@@ -230,4 +227,9 @@ extension ParsedCRL.RevokedCertificate: DERParseable {
             return ParsedCRL.RevokedCertificate(serialNumber: serial, revocationDate: date, extensions: extensions)
         }
     }
+}
+
+private extension ASN1ObjectIdentifier {
+    /// The CRL number extension, `id-ce-cRLNumber`.
+    static let crlNumberOID: ASN1ObjectIdentifier = [2, 5, 29, 20]
 }
