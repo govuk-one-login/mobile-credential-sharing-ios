@@ -56,11 +56,12 @@ public final class CRLProvider: CRLProviderProtocol {
    
     /// Supplies the decoded CRL at `url`.
     ///
-    /// The cache does the freshness work: with the default policy a stored response is reused while
-    /// its own `max-age` allows, and otherwise revalidated with the server. If the request fails, or
-    /// the server answers with a non-success status, any stored copy is returned, however old.
-    /// Only if nothing is stored is the result `.unavailable`. Bytes that cannot be decoded as a CRL
-    /// give `.malformed`.
+    /// The cache does the freshness work. A stored response is reused without a request only while
+    /// the `max-age` the server gave it allows. A stored response with no `max-age` is always
+    /// revalidated with the server (see ``CRLURLCache``), as is any response whose `max-age` has
+    /// passed. If the request fails, or the server answers with a non-success status, any stored copy
+    /// is returned, however old. Only if nothing is stored is the result `.unavailable`. Bytes that
+    /// cannot be decoded as a CRL give `.malformed`.
     ///
     /// URLs passed here are never added to ``prefetchURLs``.
     ///
