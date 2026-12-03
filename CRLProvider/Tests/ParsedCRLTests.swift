@@ -41,7 +41,7 @@ struct ParsedCRLTests {
         #expect(crl.signatureAlgorithm.algorithm == CRLFixtures.ecdsaSHA384)
         #expect(crl.signaturePaddingBits == 0)
         #expect(crl.extensions.map(\.oid) == [CRLFixtures.crlNumberOID])
-        #expect(crl.revokedCertificates.map(\.serialNumber) == [4097, CRLFixtures.highBitSerial])
+        #expect(crl.revokedCertificates.map(\.serialNumber) == [CRLFixtures.serial4097, CRLFixtures.highBitSerial])
         let revoked = CRLFixtures.date(2027, 1, 1, 0, 0, 0)
         #expect(crl.revokedCertificates.map(\.revocationDate) == [revoked, revoked])
         #expect(crl.revokedCertificates[0].extensions.isEmpty)
@@ -130,7 +130,7 @@ struct ParsedCRLTests {
     func unknownExtensionsAreRetained() throws {
         let critical = CRLFixtures.extensionWithOpaqueValue(oid: CRLFixtures.unknownOID, critical: true)
         let plain = CRLFixtures.extensionWithOpaqueValue(oid: [1, 3, 6, 1, 4, 1, 99999, 2], critical: false)
-        let entry = CRLFixtures.Entry(serial: 7, extensions: [critical])
+        let entry = CRLFixtures.Entry(serial: CRLFixtures.serial7, extensions: [critical])
 
         let crl = try ParsedCRL(derEncoded: CRLFixtures.make(entries: [entry], extensions: [critical, plain]))
 
@@ -140,7 +140,7 @@ struct ParsedCRLTests {
 
     @Test("Dates, past or future, decode without being judged")
     func datesAreNotJudged() throws {
-        let entry = CRLFixtures.Entry(serial: 7, revocationDate: CRLFixtures.date(2100, 1, 1, 0, 0, 0))
+        let entry = CRLFixtures.Entry(serial: CRLFixtures.serial7, revocationDate: CRLFixtures.date(2100, 1, 1, 0, 0, 0))
 
         let crl = try ParsedCRL(derEncoded: CRLFixtures.make(entries: [entry]))
 
