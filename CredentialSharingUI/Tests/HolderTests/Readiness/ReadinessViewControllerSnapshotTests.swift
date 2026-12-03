@@ -1,6 +1,3 @@
-import CredentialSharingTestFixtures
-import SharingOrchestration
-import SharingPrerequisiteGate
 import Testing
 import UIKit
 
@@ -14,35 +11,19 @@ import UIKit
 @MainActor
 @Suite("ReadinessViewController Snapshot Tests", .snapshots(record: .missing))
 struct ReadinessViewControllerSnapshotTests {
-    private func makeSUT(_ missingPrerequisites: [MissingPrerequisite]) -> UIViewController {
-        let readiness = ReadinessViewController(
-            presentation: ReadinessPresentation(
-                missingPrerequisites: missingPrerequisites,
-                cancelRequiresConfirmation: false
-            ),
-            orchestrator: MockHolderOrchestrator(),
-            onCancel: {}
-        )
-        return UINavigationController(rootViewController: readiness)
+    private func makeSUT(_ screen: ReadinessScreen) -> UIViewController {
+        UINavigationController(rootViewController: screen.make())
     }
 
     @Test(
         "Readiness screens match their reference images",
-        arguments: [
-            ("getReadyToShare", MissingPrerequisite.bluetooth(.authorizationNotDetermined)),
-            ("bluetoothPoweredOff", .bluetooth(.statePoweredOff)),
-            ("bluetoothPermissionDenied", .bluetooth(.authorizationDenied)),
-            ("bluetoothRestricted", .bluetooth(.authorizationRestricted))
-        ],
+        arguments: ReadinessScreen.allCases,
         SnapshotSupport.Variant.applicable
     )
-    func readinessScreen(
-        screen: (name: String, prerequisite: MissingPrerequisite),
-        variant: SnapshotSupport.Variant
-    ) {
+    func readinessScreen(screen: ReadinessScreen, variant: SnapshotSupport.Variant) {
         SnapshotSupport.assertScreenSnapshot(
-            of: makeSUT([screen.prerequisite]),
-            named: screen.name,
+            of: makeSUT(screen),
+            named: screen.rawValue,
             variant: variant,
             mirroring: "Holder/Readiness",
             testName: "ReadinessViewController"
