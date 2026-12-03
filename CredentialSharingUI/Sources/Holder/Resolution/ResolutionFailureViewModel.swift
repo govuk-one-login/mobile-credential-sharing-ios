@@ -226,6 +226,7 @@ extension ResolutionFailureViewModel {
                     titleKey: "cancelAndGoBackButton",
                     event: .cancelAndGoBackButton,
                     accessibilityIdentifier: "bluetooth-connection-error-cancel-button",
+                    style: .secondary,
                     action: { orchestrator.userDidFinish() }
                 )
             ],
