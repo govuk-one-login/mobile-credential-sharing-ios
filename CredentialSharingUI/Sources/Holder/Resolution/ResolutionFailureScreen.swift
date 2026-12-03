@@ -1,6 +1,7 @@
 #if DEBUG
 import CredentialSharingTestFixtures
 import SharingOrchestration
+import SwiftUI
 
 /// Every `ResolutionFailureViewController` screen, built with mock dependencies.
 ///
@@ -34,5 +35,10 @@ enum ResolutionFailureScreen: String, CaseIterable {
             return .bluetoothConnectionError(errorDescription: "", orchestrator: orchestrator)
         }
     }
+}
+
+@available(iOS 17, *)
+#Preview {
+    ResolutionFailureScreen.bluetoothConnectionError.make()
 }
 #endif
