@@ -66,6 +66,18 @@ struct ParsedCRL: Sendable, Equatable {
 private let crlNumberOID: ASN1ObjectIdentifier = [2, 5, 29, 20]
 
 extension ParsedCRL {
+    private struct TBS {
+        var version: Int?
+        var algorithm: AlgorithmIdentifier
+        var issuer: DistinguishedName
+        var issuerDER: Data
+        var thisUpdate: Date
+        var nextUpdate: Date?
+        var revoked: [RevokedCertificate]
+        var extensions: [Certificate.Extension]
+        var crlNumber: Data?
+    }
+
     /// Decodes a DER-encoded `CertificateList`.
     ///
     /// - Throws: An error if the bytes are not a DER `CertificateList`. Only the encoding is checked.
@@ -98,18 +110,6 @@ extension ParsedCRL {
                 signaturePaddingBits: signatureBits.paddingBits
             )
         }
-    }
-
-    private struct TBS {
-        var version: Int?
-        var algorithm: AlgorithmIdentifier
-        var issuer: DistinguishedName
-        var issuerDER: Data
-        var thisUpdate: Date
-        var nextUpdate: Date?
-        var revoked: [RevokedCertificate]
-        var extensions: [Certificate.Extension]
-        var crlNumber: Data?
     }
 
     private static func parseTBS(_ node: ASN1Node) throws -> TBS {
