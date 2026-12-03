@@ -11,7 +11,7 @@ import Foundation
 ///   consent denied or transaction cancelled.
 /// - `.failed` is rendered by `HolderNavigationController` (see
 ///   `HolderNavigationController+Failure.swift`), which switches on the
-///   ``FailureCategory``: migrated categories show a `GDSErrorScreen` built from
+///   ``FailureCategory``: migrated categories show a `GDSScreen` built from
 ///   `ResolutionFailureViewModel`; `.legacy` shows the old `ErrorViewController`.
 ///
 /// Component errors stay internal: the UI never sees a raw `SessionError` except
@@ -55,6 +55,8 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
     /// The ReaderAuth COSE check failed: "The app that the person doing the check is
     /// using does not currently meet all of our security requirements".
     case readerAuthentication
+    /// The user turned off the device's Bluetooth during the session.
+    case bluetoothTurnedOff
     /// The verifier's request cannot be fulfilled: an unsupported DocType, or none
     /// of the requested data elements are on the holder's document ("Details
     /// requested not available"). Raised directly by the orchestrator, not mapped
@@ -78,6 +80,7 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
     /// Maps an internal `SessionError` to the category used to render it.
     /// `.generic(String)` and `.unknown` use the generic error screen,
     /// `.readerAuthenticationFailed` uses the ReaderAuth error screen,
+    /// `.bluetoothTurnedOff` uses the Bluetooth-off error screen,
     /// `.transportError` uses the Bluetooth connection error screen; every
     /// other error stays on its existing screen via `.legacy`.
     init(_ error: SessionError) {
@@ -86,6 +89,8 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
             self = .generic
         case .readerAuthenticationFailed:
             self = .readerAuthentication
+        case .bluetoothTurnedOff:
+            self = .bluetoothTurnedOff
         case .transportError:
             self = .bluetoothConnection(error)
         default:

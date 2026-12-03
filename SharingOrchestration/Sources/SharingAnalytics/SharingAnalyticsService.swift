@@ -50,6 +50,7 @@ public enum SharingScreen: Equatable {
     case detailsShared
     case genericError
     case readerAuthError
+    case bluetoothOffError
     case unfulfillableRequest
     case bluetoothConnectionError
 
@@ -149,6 +150,12 @@ private extension SharingScreen {
                 title: AnalyticsCopy("readerAuthErrorTitle"),
                 screenClass: .resolution
             )
+        case .bluetoothOffError:
+            Details(
+                id: "39d15d7b-e43b-4a45-b0f7-8b6da1249d90",
+                title: AnalyticsCopy("bluetoothOffErrorTitle"),
+                screenClass: .resolution
+            )
         case .unfulfillableRequest:
             Details(
                 id: "1c5c61b3-b8d4-4355-9be3-b26440a43b3f",
@@ -185,6 +192,8 @@ public enum SharingEvent: String {
     case dvsPrivacyNotice
     case stopTheCheckButton
     case continueWithTheCheckButton
+    case continueButton
+    case qrScreenshotAlertOkButton
 
     /// The button's analytics copy: its localisation key plus any analytics-only
     /// substitutions. Reuses the on-screen key where the copy matches, so there
@@ -218,6 +227,10 @@ public enum SharingEvent: String {
             AnalyticsCopy("stopTheCheckButton")
         case .continueWithTheCheckButton:
             AnalyticsCopy("continueWithTheCheckButton")
+        case .continueButton:
+            AnalyticsCopy("continue")
+        case .qrScreenshotAlertOkButton:
+            AnalyticsCopy("qrScreenshotAlertOkButton")
         }
     }
 }
