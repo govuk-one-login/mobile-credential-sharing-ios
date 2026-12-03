@@ -15,6 +15,13 @@ enum CRLFixtures {
     }
 
     /// Serial `B87AFC64A1B2C3D4E5F60718293A4B5C6D7E8F90`: its high bit is set, so DER prefixes a zero byte.
+    /// Serial 4097, which the first revoked entry uses. Built from bytes: the integer-literal
+    /// initializer needs iOS 16.4.
+    static let serial4097 = Certificate.SerialNumber(bytes: [0x10, 0x01])
+
+    /// Any small serial, for built CRLs.
+    static let serial7 = Certificate.SerialNumber(bytes: [0x07])
+
     static let highBitSerial = Certificate.SerialNumber(bytes: [
         0xB8, 0x7A, 0xFC, 0x64, 0xA1, 0xB2, 0xC3, 0xD4, 0xE5, 0xF6,
         0x07, 0x18, 0x29, 0x3A, 0x4B, 0x5C, 0x6D, 0x7E, 0x8F, 0x90
