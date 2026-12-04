@@ -15,7 +15,7 @@ struct SharingScreenTests {
         #expect(SharingScreen.readerAuthError.id == "d3e44133-024c-4ce8-84bf-7bed9c01ff96")
         #expect(SharingScreen.bluetoothOffError.id == "39d15d7b-e43b-4a45-b0f7-8b6da1249d90")
         #expect(SharingScreen.unfulfillableRequest.id == "1c5c61b3-b8d4-4355-9be3-b26440a43b3f")
-        #expect(SharingScreen.unfulfillableRequest.screenClass == "RESOLUTION")
+        #expect(SharingScreen.unfulfillableRequest.screenClass == .resolution)
         #expect(SharingScreen.unfulfillableRequest.title.key == "unfulfillableRequestTitle")
         #expect(SharingScreen.bluetoothConnectionError.id == "c70e0a2f-7818-4561-b41a-7dc8528856ae")
         // Legacy placeholder id, used by `ErrorViewController` until its failures migrate.
@@ -24,15 +24,15 @@ struct SharingScreenTests {
 
     @Test("Each screen maps to its taxonomy screen class")
     func screenClasses() {
-        #expect(SharingScreen.getReadyToShare.screenClass == "READINESS")
-        #expect(SharingScreen.turnOnBluetooth.screenClass == "READINESS")
-        #expect(SharingScreen.bluetoothPermissionDenied.screenClass == "READINESS")
-        #expect(SharingScreen.detailsShared.screenClass == "RESOLUTION")
-        #expect(SharingScreen.genericError.screenClass == "RESOLUTION")
-        #expect(SharingScreen.readerAuthError.screenClass == "RESOLUTION")
-        #expect(SharingScreen.bluetoothOffError.screenClass == "RESOLUTION")
-        #expect(SharingScreen.bluetoothConnectionError.screenClass == "RESOLUTION")
-        #expect(SharingScreen.error.screenClass == "ERROR")
+        #expect(SharingScreen.getReadyToShare.screenClass == .readiness)
+        #expect(SharingScreen.turnOnBluetooth.screenClass == .readiness)
+        #expect(SharingScreen.bluetoothPermissionDenied.screenClass == .readiness)
+        #expect(SharingScreen.detailsShared.screenClass == .resolution)
+        #expect(SharingScreen.genericError.screenClass == .resolution)
+        #expect(SharingScreen.readerAuthError.screenClass == .resolution)
+        #expect(SharingScreen.bluetoothOffError.screenClass == .resolution)
+        #expect(SharingScreen.bluetoothConnectionError.screenClass == .resolution)
+        #expect(SharingScreen.error.screenClass == .error)
     }
 
     @Test("Each screen exposes its title localisation key")
