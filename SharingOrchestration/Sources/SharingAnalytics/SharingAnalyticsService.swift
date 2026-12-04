@@ -43,7 +43,8 @@ public enum SharingScreen: Equatable {
     case bluetoothOffError
     case unfulfillableRequest
     case bluetoothConnectionError
-    
+    case missingPortraitError
+    case tooManyAgeAttributesError
     // TODO: DCMAW-17154 Add all other specific errors, then remove this legacy screen
     case error
     
@@ -80,6 +81,10 @@ public enum SharingScreen: Equatable {
             "1c5c61b3-b8d4-4355-9be3-b26440a43b3f"
         case .bluetoothConnectionError:
             "c70e0a2f-7818-4561-b41a-7dc8528856ae"
+        case .missingPortraitError:
+            "2e6818ed-58bc-4b95-8e68-1e558dd441d0"
+        case .tooManyAgeAttributesError:
+            "a4b6baab-0f41-44e2-8452-8e37a53eb538"
         case .error:
             // Legacy placeholder, used by `ErrorViewController`
             "0000"
@@ -120,6 +125,10 @@ public enum SharingScreen: Equatable {
             AnalyticsCopy("unfulfillableRequestTitle")
         case .bluetoothConnectionError:
             AnalyticsCopy("bluetoothConnectionErrorTitle")
+        case .missingPortraitError:
+            AnalyticsCopy("missingPortraitErrorTitle")
+        case .tooManyAgeAttributesError:
+            AnalyticsCopy("tooManyAgeAttributesErrorTitle")
         case .error:
             AnalyticsCopy("error")
         }
@@ -136,7 +145,8 @@ public enum SharingScreen: Equatable {
             "ENGAGEMENT"
         case .consent, .moreAboutDVS:
             "CONSENT"
-        case .detailsShared, .genericError, .readerAuthError, .bluetoothOffError, .unfulfillableRequest, .bluetoothConnectionError:
+        case .detailsShared, .genericError, .readerAuthError, .bluetoothOffError, .unfulfillableRequest, .bluetoothConnectionError,
+             .missingPortraitError, .tooManyAgeAttributesError:
             "RESOLUTION"
         case .error:
             "ERROR"
