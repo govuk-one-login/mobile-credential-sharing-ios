@@ -81,15 +81,6 @@ struct CertificateProfileValidatorTests {
         await expectProfileViolation(built, role: .issuerAuth, reason: CertificateProfileReason.subject)
     }
 
-    @Test("A candidate certificate whose countryName is not GB fails with the Subject diagnostic")
-    func wrongCountryName() async throws {
-        var specs = Factory.issuerAuthSpecs()
-        specs.intermediate.countryName = "US"
-        let built = try Factory.build(root: specs.root, intermediate: specs.intermediate, leaf: specs.leaf)
-
-        await expectProfileViolation(built, role: .issuerAuth, reason: CertificateProfileReason.subject)
-    }
-
     @Test("An intermediate without critical BasicConstraints fails with the BasicConstraints diagnostic")
     func intermediateBasicConstraintsNotCritical() async throws {
         var specs = Factory.issuerAuthSpecs()

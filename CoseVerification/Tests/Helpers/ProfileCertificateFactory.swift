@@ -21,6 +21,10 @@ enum ProfileCertificateFactory {
         var version: Certificate.Version = .v3
         var commonName: String? = "Test Certificate"
         var countryName: String? = "GB"
+        var organizationName: String? = "Test Organisation"
+        /// Order in which the subject's RDNs are encoded, most significant first. Fields whose value
+        /// is nil (or that are absent from this list) are omitted. Defaults to `C`, then `CN`.
+        var subjectOrder: [SubjectField] = [.countryName, .commonName]
         var notValidBefore = Date(timeIntervalSince1970: 1_780_000_000) // 2026-05
         var notValidAfter = Date(timeIntervalSince1970: 1_820_000_000)  // 2027-09
         var keyUsage: KeyUsage?
@@ -33,6 +37,11 @@ enum ProfileCertificateFactory {
         var extendedKeyUsageOIDs: [ASN1ObjectIdentifier] = []
         var nameConstraints: (constraints: NameConstraints, critical: Bool)?
         var subjectAlternativeNames: (names: [GeneralName], critical: Bool)?
+    }
+
+    /// A subject RDN the factory can emit, so tests can control ordering.
+    enum SubjectField {
+        case countryName, organizationName, commonName
     }
 
     // MARK: - Fixed validation time
@@ -193,11 +202,21 @@ enum ProfileCertificateFactory {
 
     private static func distinguishedName(_ spec: CertificateSpec) throws -> DistinguishedName {
         var attributes: [RelativeDistinguishedName.Attribute] = []
-        if let countryName = spec.countryName {
-            attributes.append(try .init(type: .RDNAttributeType.countryName, printableString: countryName))
-        }
-        if let commonName = spec.commonName {
-            attributes.append(.init(type: .RDNAttributeType.commonName, utf8String: commonName))
+        for field in spec.subjectOrder {
+            switch field {
+            case .countryName:
+                if let countryName = spec.countryName {
+                    attributes.append(try .init(type: .RDNAttributeType.countryName, printableString: countryName))
+                }
+            case .organizationName:
+                if let organizationName = spec.organizationName {
+                    attributes.append(.init(type: .RDNAttributeType.organizationName, utf8String: organizationName))
+                }
+            case .commonName:
+                if let commonName = spec.commonName {
+                    attributes.append(.init(type: .RDNAttributeType.commonName, utf8String: commonName))
+                }
+            }
         }
         return try DistinguishedName(attributes)
     }
