@@ -23,6 +23,21 @@ struct BluetoothTransportTests {
         #expect(try #require(sut.blePeripheralTransport) is BlePeripheralTransport)
     }
     
+    @Test("startAdvertising sets BluetoothTransport as the BlePeripheralTransport delegate")
+    func startAdvertisingSetsSelfAsPeripheralDelegate() throws {
+        // Given
+        let sut = BluetoothTransport()
+        let mockSession = MockBluetoothSession()
+        mockSession.serviceUUID = UUID()
+        
+        // When
+        try sut.startAdvertising(in: mockSession)
+        
+        // Then
+        let peripheralTransport = try #require(sut.blePeripheralTransport)
+        #expect(peripheralTransport.delegate === sut)
+    }
+    
     @Test("startAdvertising throws correct error if no serviceUUID is set")
     func startAdvertisingNoServiceUUIDThrowsError() throws {
         // Given
@@ -64,7 +79,7 @@ struct BluetoothTransportTests {
         #expect(mockBlePeripheralTransport.didCallStartAdvertising == false)
         
         // When
-        sut.bluetoothTransportDidPowerOn()
+        sut.blePeripheralTransportDidPowerOn()
         
         // Then
         #expect(mockBlePeripheralTransport.didCallStartAdvertising == true)
@@ -79,7 +94,7 @@ struct BluetoothTransportTests {
         #expect(mockDelegate.didCallStartAdvertising == false)
         
         // When
-        sut.bluetoothTransportDidStartAdvertising()
+        sut.blePeripheralTransportDidStartAdvertising()
         
         // Then
         #expect(mockDelegate.didCallStartAdvertising == true)
@@ -94,7 +109,7 @@ struct BluetoothTransportTests {
         #expect(mockDelegate.didCallConnectionDidConnect == false)
         
         // When
-        sut.bluetoothTransportConnectionDidConnect()
+        sut.blePeripheralTransportConnectionDidConnect()
         
         // Then
         #expect(mockDelegate.didCallConnectionDidConnect == true)
@@ -110,7 +125,7 @@ struct BluetoothTransportTests {
         
         // When
         let data = try #require(Data(base64Encoded: "Test"))
-        sut.bluetoothTransportDidReceiveMessageData(data)
+        sut.blePeripheralTransportDidReceiveMessageData(data)
         
         // Then
         #expect(mockDelegate.didCallDidReceiveMessageData == true)
@@ -126,10 +141,11 @@ struct BluetoothTransportTests {
         #expect(mockDelegate.didCallDidFail == false)
         
         // When
-        sut.bluetoothTransportDidFail(with: .peripheral(.unknown))
+        sut.blePeripheralTransportDidFail(with: .unknown)
         
         // Then
         #expect(mockDelegate.didCallDidFail == true)
+        #expect(mockDelegate.receivedError == .peripheral(.unknown))
     }
     
     @Test("bluetoothTransportDidReceiveMessageEndRequest calls delegate method")
@@ -141,7 +157,7 @@ struct BluetoothTransportTests {
         #expect(mockDelegate.didReceiveMessageEndRequest == false)
         
         // When
-        sut.bluetoothTransportDidReceiveMessageEndRequest()
+        sut.blePeripheralTransportDidReceiveMessageEndRequest()
         
         // Then
         #expect(mockDelegate.didReceiveMessageEndRequest == true)
@@ -156,7 +172,7 @@ struct BluetoothTransportTests {
         #expect(mockDelegate.didCallDidFinishSending == false)
         
         // When
-        sut.bluetoothTransportDidFinishSending()
+        sut.blePeripheralTransportDidFinishSending()
         
         // Then
         #expect(mockDelegate.didCallDidFinishSending == true)
@@ -273,21 +289,6 @@ struct BluetoothTransportTests {
 
         // Then
         #expect(mockCentral.startTransportCalled == true)
-    }
-
-    @Test("bluetoothTransportDidDiscover forwards to delegate")
-    func bluetoothTransportDidDiscoverForwardsToDelegate() {
-        // Given
-        let mockDelegate = MockBluetoothTransportDelegate()
-        let sut = BluetoothTransport()
-        sut.delegate = mockDelegate
-        #expect(mockDelegate.didCallDidDiscover == false)
-
-        // When
-        sut.bluetoothTransportDidDiscover()
-
-        // Then
-        #expect(mockDelegate.didCallDidDiscover == true)
     }
 
     @Test("bleCentralTransportDidPowerOn forwards to delegate")
@@ -519,21 +520,6 @@ struct BluetoothTransportTests {
 
         // Then
         #expect(mockDelegate.didCallDidFail == false)
-    }
-
-    @Test("bluetoothTransportDidStartSession calls delegate method")
-    func didStartSessionCallsDelegateMethod() {
-        // Given
-        let mockDelegate = MockBluetoothTransportDelegate()
-        let sut = BluetoothTransport()
-        sut.delegate = mockDelegate
-        #expect(mockDelegate.didCallDidStartSession == false)
-
-        // When
-        sut.bluetoothTransportDidStartSession()
-
-        // Then
-        #expect(mockDelegate.didCallDidStartSession == true)
     }
 
     @Test("bleCentralTransportDidStartSession forwards to delegate")

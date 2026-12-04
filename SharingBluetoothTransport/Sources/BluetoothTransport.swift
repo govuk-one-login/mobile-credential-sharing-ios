@@ -132,42 +132,34 @@ extension BluetoothTransport {
     }
 }
 
-// MARK: - BluetoothTransportDelegate Implementation (Peripheral)
-extension BluetoothTransport: BluetoothTransportDelegate {
-    public func bluetoothTransportDidPowerOn() {
+// MARK: - BlePeripheralTransportDelegate Implementation (Peripheral)
+extension BluetoothTransport: BlePeripheralTransportDelegate {
+    public func blePeripheralTransportDidPowerOn() {
         blePeripheralTransport?.startAdvertising()
     }
     
-    public func bluetoothTransportDidStartAdvertising() {
+    public func blePeripheralTransportDidStartAdvertising() {
         delegate?.bluetoothTransportDidStartAdvertising()
     }
     
-    public func bluetoothTransportDidDiscover() {
-        delegate?.bluetoothTransportDidDiscover()
-    }
-    
-    public func bluetoothTransportConnectionDidConnect() {
+    public func blePeripheralTransportConnectionDidConnect() {
         delegate?.bluetoothTransportConnectionDidConnect()
     }
     
-    public func bluetoothTransportDidReceiveMessageData(_ messageData: Data) {
+    public func blePeripheralTransportDidReceiveMessageData(_ messageData: Data) {
         delegate?.bluetoothTransportDidReceiveMessageData(messageData)
     }
     
-    public func bluetoothTransportDidReceiveMessageEndRequest() {
+    public func blePeripheralTransportDidReceiveMessageEndRequest() {
         delegate?.bluetoothTransportDidReceiveMessageEndRequest()
     }
     
-    public func bluetoothTransportDidFinishSending() {
+    public func blePeripheralTransportDidFinishSending() {
         delegate?.bluetoothTransportDidFinishSending()
     }
     
-    public func bluetoothTransportDidStartSession() {
-        delegate?.bluetoothTransportDidStartSession()
-    }
-    
-    public func bluetoothTransportDidFail(with error: BluetoothTransportError) {
-        delegate?.bluetoothTransportDidFail(with: error)
+    public func blePeripheralTransportDidFail(with error: PeripheralError) {
+        delegate?.bluetoothTransportDidFail(with: .peripheral(error))
     }
 }
 

@@ -1,7 +1,7 @@
 import Foundation
 import SharingBluetoothTransport
 
-class MockBlePeripheralTransportDelegate: BluetoothTransportDelegate {
+class MockBlePeripheralTransportDelegate: BlePeripheralTransportDelegate {
     var didUpdateState: Bool?
     var didAddService: Bool?
     var didThrowError: PeripheralError?
@@ -14,24 +14,20 @@ class MockBlePeripheralTransportDelegate: BluetoothTransportDelegate {
     let mockMessageNoData = Data(base64Encoded: "oWplUmVhZGVyS2V52BhYS6QBAiABIVggYOM5I4UEH1FAMFHyQVUxy1bdP5mccWhwE6rGdovIGH4iWCDljeuP2+kH991TaCRVUaNHlvfSIVxEDDObsPe2e+zN+g==")
     // swiftlint:enable line_length
     
-    func bluetoothTransportDidPowerOn() {
+    func blePeripheralTransportDidPowerOn() {
         didUpdateState = true
         didThrowError = nil
     }
     
-    func bluetoothTransportDidStartAdvertising() {
+    func blePeripheralTransportDidStartAdvertising() {
         didAddService = true
     }
     
-    func bluetoothTransportConnectionDidConnect() {
+    func blePeripheralTransportConnectionDidConnect() {
         
     }
 
-    func bluetoothTransportDidDiscover() {
-
-    }
-    
-    func bluetoothTransportDidReceiveMessageData(_ messageData: Data) {
+    func blePeripheralTransportDidReceiveMessageData(_ messageData: Data) {
         switch messageData {
         case Data([0x02, 0x04, 0x08]), mockMessageNoEReaderKey, mockMessageNoData:
             messageDecodedSuccessfully = false
@@ -40,22 +36,16 @@ class MockBlePeripheralTransportDelegate: BluetoothTransportDelegate {
         }
     }
     
-    func bluetoothTransportDidStartSession() {
-        
-    }
-    
-    func bluetoothTransportDidReceiveMessageEndRequest() {
+    func blePeripheralTransportDidReceiveMessageEndRequest() {
         didReceiveEndRequest = true
     }
     
-    func bluetoothTransportDidFinishSending() {
+    func blePeripheralTransportDidFinishSending() {
         didCallDidFinishSending = true
     }
     
-    func bluetoothTransportDidFail(with error: BluetoothTransportError) {
+    func blePeripheralTransportDidFail(with error: PeripheralError) {
         didUpdateState = false
-        if case .peripheral(let peripheralError) = error {
-            didThrowError = peripheralError
-        }
+        didThrowError = error
     }
 }

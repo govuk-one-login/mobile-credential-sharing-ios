@@ -73,11 +73,11 @@ public class PrerequisiteGate: NSObject, PrerequisiteGateProtocol {
     }
     
     /// Stores `pendingBluetoothCompletion` so it can be invoked later by the
-    /// `BluetoothTransportDelegate` when Core Bluetooth reports its actual state.
+    /// `BlePeripheralTransportDelegate` when Core Bluetooth reports its actual state.
     /// On the first evaluation, `CBPeripheralManager` may not have fully initialised yet,
     /// causing the Bluetooth state to be reported as `.unknown`. When that happens the
     /// orchestrator returns early and waits. Once Core Bluetooth finishes spinning up it
-    /// fires `bluetoothTransportDidPowerOn()` (or `didFail`), which calls the stored
+    /// fires `blePeripheralTransportDidPowerOn()` (or `didFail`), which calls the stored
     /// completion to re-run preflight checks with the resolved state.
     public func evaluatePrerequisites(for required: [Prerequisite] = Prerequisite.allCases, completion: @escaping () -> Void) -> [MissingPrerequisite] {
         required.compactMap { prerequisite in
@@ -151,8 +151,8 @@ public class PrerequisiteGate: NSObject, PrerequisiteGateProtocol {
     }
 }
 
-extension PrerequisiteGate: BluetoothTransportDelegate {
-    public func bluetoothTransportDidPowerOn() {
+extension PrerequisiteGate: BlePeripheralTransportDelegate {
+    public func blePeripheralTransportDidPowerOn() {
         if let completion = pendingBluetoothCompletion {
             self.pendingBluetoothCompletion = nil
             Logger.log("Triggering Preflight checks again")
@@ -160,7 +160,7 @@ extension PrerequisiteGate: BluetoothTransportDelegate {
         }
     }
     
-    public func bluetoothTransportDidFail(with error: BluetoothTransportError) {
+    public func blePeripheralTransportDidFail(with error: PeripheralError) {
         if let completion = pendingBluetoothCompletion {
             self.pendingBluetoothCompletion = nil
             Logger.log("Triggering Preflight checks again")
@@ -168,31 +168,23 @@ extension PrerequisiteGate: BluetoothTransportDelegate {
         }
     }
     
-    public func bluetoothTransportDidStartAdvertising() {
+    public func blePeripheralTransportDidStartAdvertising() {
         // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
     }
     
-    public func bluetoothTransportConnectionDidConnect() {
-        // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
-    }
-
-    public func bluetoothTransportDidDiscover() {
+    public func blePeripheralTransportConnectionDidConnect() {
         // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
     }
     
-    public func bluetoothTransportDidReceiveMessageData(_ messageData: Data) {
+    public func blePeripheralTransportDidReceiveMessageData(_ messageData: Data) {
         // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
     }
     
-    public func bluetoothTransportDidReceiveMessageEndRequest() {
+    public func blePeripheralTransportDidReceiveMessageEndRequest() {
         // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
     }
     
-    public func bluetoothTransportDidFinishSending() {
-        // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
-    }
-    
-    public func bluetoothTransportDidStartSession() {
+    public func blePeripheralTransportDidFinishSending() {
         // These protocol functions are not used as PrerequisiteGate is used as a temporary delegate
     }
 }
