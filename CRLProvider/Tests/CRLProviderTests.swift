@@ -50,6 +50,34 @@ struct CRLProviderTests {
         #expect(result == .malformed)
     }
 
+    @Test("A malformed response falls back to the stored copy, however old")
+    func malformedResponseFallsBackToStoredCopy() async throws {
+        let stale = stale
+        let fetcher = MockCRLFetcher { request in
+            if request.cachePolicy == .returnCacheDataDontLoad { return stale }
+            return Data("<html>captive portal</html>".utf8)
+        }
+        let sut = try makeProvider(fetcher: fetcher)
+
+        let result = try await sut.getCRL(for: url)
+
+        #expect(result == .available(try ParsedCRL(derEncoded: stale)))
+        #expect(fetcher.requests.map(\.cachePolicy) == [.useProtocolCachePolicy, .returnCacheDataDontLoad])
+    }
+
+    @Test("A malformed response with nothing stored is malformed")
+    func malformedResponseWithoutStoredCopy() async throws {
+        let fetcher = MockCRLFetcher { request in
+            if request.cachePolicy == .returnCacheDataDontLoad { throw URLError(.resourceUnavailable) }
+            return Data("<html>captive portal</html>".utf8)
+        }
+        let sut = try makeProvider(fetcher: fetcher)
+
+        let result = try await sut.getCRL(for: url)
+
+        #expect(result == .malformed)
+    }
+
     @Test("A stored copy that cannot be decoded is malformed, not unavailable")
     func undecodableStoredCopyIsMalformed() async throws {
         let fetcher = MockCRLFetcher { request in
@@ -63,7 +91,7 @@ struct CRLProviderTests {
         #expect(result == .malformed)
     }
 
-    @Test("A malformed 200 does not replace a valid stored CRL, which later lookups still return")
+    @Test("A malformed 200 does not replace a valid stored CRL, and the valid copy is returned")
     func malformedResponseKeepsValidStoredCopy() async throws {
         let valid = try ParsedCRL(derEncoded: fresh)
         let fetcher = CacheBackedMockFetcher(responses: [
@@ -78,7 +106,7 @@ struct CRLProviderTests {
         let afterwards = try await sut.getCRL(for: url, forceRevalidation: true)
 
         #expect(first == .available(valid))
-        #expect(malformed == .malformed)
+        #expect(malformed == .available(valid))
         #expect(fetcher.cache.cachedResponse(for: URLRequest(url: url))?.data == fresh)
         // The next request fails, so the stored copy is the fallback, and it is still the valid CRL.
         #expect(afterwards == .available(valid))
