@@ -1,5 +1,5 @@
 {
-  "originHash" : "72f54465a3f9da05f75ef3ff3a5f23dc586c459899256defd420d58e616b8b01",
+  "originHash" : "9ae4f25d00eae954b1c0ea802cfc25f83458ee9625a5a7e8bd475aabf6bfeb09",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -150,8 +150,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/govuk-one-login/mobile-ios-ui",
       "state" : {
-        "revision" : "a4a4713a78bf5c35e6c858bee10c3fe7af61b931",
-        "version" : "3.0.1"
+        "revision" : "a81a39f7ca0151d08014cf9bfbe9df0a4b66c8e5",
+        "version" : "3.2.1"
       }
     },
     {
