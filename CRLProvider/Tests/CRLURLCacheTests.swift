@@ -16,19 +16,60 @@ struct CRLURLCacheTests {
     func storesSuccessfulResponse() throws {
         let cache = makeCache()
 
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: request)
 
-        #expect(cache.cachedResponse(for: request)?.data == Data("good".utf8))
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
     }
 
     @Test("A newer successful response replaces the stored one")
     func newerSuccessfulResponseReplacesStoredOne() throws {
         let cache = makeCache()
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "old", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: request)
 
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "new", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.revoked, url: url), for: request)
 
-        #expect(cache.cachedResponse(for: request)?.data == Data("new".utf8))
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.revoked)
+    }
+
+    // MARK: - Ignoring bodies that are not a CRL
+
+    @Test("A successful response whose body is not a CRL is not stored", arguments: [
+        Data(),
+        Data("<html>captive portal</html>".utf8),
+        Data([0x30, 0x03, 0x01])
+    ])
+    func ignoresUndecodableBodies(body: Data) throws {
+        let cache = makeCache()
+
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: body, url: url), for: request)
+
+        #expect(cache.cachedResponse(for: request) == nil)
+    }
+
+    @Test("A body that is not a CRL does not replace a stored CRL")
+    func undecodableBodyDoesNotReplaceStoredCRL() throws {
+        let cache = makeCache()
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: request)
+
+        cache.storeCachedResponse(
+            try cachedResponse(status: 200, body: Data("<html>captive portal</html>".utf8), url: url),
+            for: request
+        )
+
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
+    }
+
+    @Test("The data task variant does not let a body that is not a CRL replace a stored CRL")
+    func dataTaskVariantKeepsStoredCRLOverUndecodableBody() throws {
+        let cache = makeCache()
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.finishTasksAndInvalidate() }
+        let task = session.dataTask(with: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: task)
+
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: Data("not a crl".utf8), url: url), for: task)
+
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
     }
 
     // MARK: - Revalidating responses without max-age
@@ -38,7 +79,7 @@ struct CRLURLCacheTests {
         let cache = makeCache()
 
         cache.storeCachedResponse(
-            try cachedResponse(status: 200, body: "good", url: url, headers: ["Cache-Control": "public, max-age=3600"]),
+            try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: ["Cache-Control": "public, max-age=3600"]),
             for: request
         )
 
@@ -51,7 +92,7 @@ struct CRLURLCacheTests {
         let cache = makeCache()
 
         cache.storeCachedResponse(
-            try cachedResponse(status: 200, body: "good", url: url, headers: ["Cache-Control": "s-maxage=60"]),
+            try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: ["Cache-Control": "s-maxage=60"]),
             for: request
         )
 
@@ -68,11 +109,11 @@ struct CRLURLCacheTests {
     func revalidatesResponsesWithoutMaxAge(headers: [String: String]) throws {
         let cache = makeCache()
 
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url, headers: headers), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: headers), for: request)
 
         let stored = try #require(cache.cachedResponse(for: request))
         let response = try #require(stored.response as? HTTPURLResponse)
-        #expect(stored.data == Data("good".utf8))
+        #expect(stored.data == CRLFixtures.empty)
         #expect(response.value(forHTTPHeaderField: "Cache-Control") == "max-age=0")
         #expect(response.value(forHTTPHeaderField: "Expires") == nil)
         #expect(response.value(forHTTPHeaderField: "ETag") == headers["ETag"])
@@ -87,7 +128,7 @@ struct CRLURLCacheTests {
         let task = session.dataTask(with: request)
 
         cache.storeCachedResponse(
-            try cachedResponse(status: 200, body: "good", url: url, headers: ["ETag": "\"v1\""]),
+            try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: ["ETag": "\"v1\""]),
             for: task
         )
 
@@ -101,7 +142,7 @@ struct CRLURLCacheTests {
     func ignoresNonSuccessResponses(status: Int) throws {
         let cache = makeCache()
 
-        cache.storeCachedResponse(try cachedResponse(status: status, body: "bad", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: status, body: CRLFixtures.revoked, url: url), for: request)
 
         #expect(cache.cachedResponse(for: request) == nil)
     }
@@ -109,11 +150,11 @@ struct CRLURLCacheTests {
     @Test("An error response does not replace a stored CRL", arguments: [404, 403, 500])
     func errorResponseDoesNotReplaceStoredCRL(status: Int) throws {
         let cache = makeCache()
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: request)
 
-        cache.storeCachedResponse(try cachedResponse(status: status, body: "bad", url: url), for: request)
+        cache.storeCachedResponse(try cachedResponse(status: status, body: CRLFixtures.revoked, url: url), for: request)
 
-        #expect(cache.cachedResponse(for: request)?.data == Data("good".utf8))
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
     }
 
     @Test("A response that is not an HTTP response is not stored")
@@ -136,10 +177,10 @@ struct CRLURLCacheTests {
         let okTask = session.dataTask(with: request)
         let errorTask = session.dataTask(with: URLRequest(url: otherURL))
 
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url), for: okTask)
-        cache.storeCachedResponse(try cachedResponse(status: 404, body: "bad", url: otherURL), for: errorTask)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: okTask)
+        cache.storeCachedResponse(try cachedResponse(status: 404, body: CRLFixtures.revoked, url: otherURL), for: errorTask)
 
-        #expect(cache.cachedResponse(for: request)?.data == Data("good".utf8))
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
         #expect(cache.cachedResponse(for: URLRequest(url: otherURL)) == nil)
     }
 
@@ -149,11 +190,11 @@ struct CRLURLCacheTests {
         let session = URLSession(configuration: .ephemeral)
         defer { session.finishTasksAndInvalidate() }
         let task = session.dataTask(with: request)
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: "good", url: url), for: task)
+        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url), for: task)
 
-        cache.storeCachedResponse(try cachedResponse(status: 404, body: "bad", url: url), for: task)
+        cache.storeCachedResponse(try cachedResponse(status: 404, body: CRLFixtures.revoked, url: url), for: task)
 
-        #expect(cache.cachedResponse(for: request)?.data == Data("good".utf8))
+        #expect(cache.cachedResponse(for: request)?.data == CRLFixtures.empty)
     }
 }
 
@@ -166,7 +207,7 @@ private func makeCache() -> CRLURLCache {
 /// A response that would be cacheable if stored, so a test fails only because of the status code.
 private func cachedResponse(
     status: Int,
-    body: String,
+    body: Data,
     url: URL,
     headers: [String: String] = ["Cache-Control": "max-age=60"]
 ) throws -> CachedURLResponse {
@@ -176,5 +217,5 @@ private func cachedResponse(
         httpVersion: nil,
         headerFields: headers
     ))
-    return CachedURLResponse(response: response, data: Data(body.utf8))
+    return CachedURLResponse(response: response, data: body)
 }

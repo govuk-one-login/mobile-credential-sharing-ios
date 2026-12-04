@@ -57,13 +57,15 @@ final class NetworkClientCRLFetcher: CRLDataFetching, @unchecked Sendable {
     }
 }
 
-/// A cache that stores only successful (2xx) responses, and makes every stored response without a
-/// `max-age` revalidate.
+/// A cache that stores only successful (2xx) responses whose body decodes as a CRL, and makes every
+/// stored response without a `max-age` revalidate.
 ///
 /// A CRL host can answer an error such as 403 or 404 with caching headers, and `URLCache` would store
-/// it under the same URL, replacing the CRL we hold. Then the stale copy that `CRLProvider.getCRL`
-/// falls back to when a request fails would be gone. Refusing to store error responses keeps the
-/// last good CRL until a newer successful response replaces it.
+/// it under the same URL, replacing the CRL we hold. A 200 can also carry something that isn't a CRL,
+/// such as a captive portal page. Then the stale copy that `CRLProvider.getCRL` falls back to when a
+/// request fails would be gone, and every later lookup would be `.malformed`. Refusing to store
+/// either keeps the last good CRL until a newer valid one replaces it. A response that isn't stored
+/// is still returned to the caller of that request, so `getCRL` reports `.malformed` for it.
 ///
 /// Without `max-age`, `URLCache` can still treat a response as fresh from `Expires` or a heuristic
 /// based on `Last-Modified`, and serve it with no request. A CRL we hold must be checked with the
@@ -83,8 +85,9 @@ final class CRLURLCache: URLCache {
     }
 
     private static func isSuccess(_ cachedResponse: CachedURLResponse) -> Bool {
-        guard let response = cachedResponse.response as? HTTPURLResponse else { return false }
-        return (200..<300).contains(response.statusCode)
+        guard let response = cachedResponse.response as? HTTPURLResponse,
+              (200..<300).contains(response.statusCode) else { return false }
+        return (try? ParsedCRL(derEncoded: cachedResponse.data)) != nil
     }
 
     /// Returns `cachedResponse` unchanged if the server gave it a `max-age` (or `s-maxage`), and
