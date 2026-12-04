@@ -87,8 +87,8 @@ struct CRLURLCacheTests {
         #expect(stored.value(forHTTPHeaderField: "Cache-Control") == "public, max-age=3600")
     }
 
-    @Test("A response with s-maxage is stored as the server sent it")
-    func keepsResponsesWithSharedMaxAge() throws {
+    @Test("s-maxage does not count as a max-age, because this is a private cache")
+    func sharedMaxAgeStillRevalidates() throws {
         let cache = makeCache()
 
         cache.storeCachedResponse(
@@ -97,27 +97,31 @@ struct CRLURLCacheTests {
         )
 
         let stored = try #require(cache.cachedResponse(for: request)?.response as? HTTPURLResponse)
-        #expect(stored.value(forHTTPHeaderField: "Cache-Control") == "s-maxage=60")
+        #expect(stored.value(forHTTPHeaderField: "Cache-Control") == "s-maxage=60, max-age=0")
     }
 
-    @Test("A response without max-age is stored to revalidate, keeping its validators", arguments: [
+    @Test("A response without max-age is stored to revalidate, keeping its headers", arguments: [
         ["ETag": "\"v1\"", "Last-Modified": "Wed, 21 Oct 2026 07:28:00 GMT"],
         ["Cache-Control": "public", "ETag": "\"v1\""],
-        ["Expires": "Wed, 21 Oct 2099 07:28:00 GMT", "ETag": "\"v1\""],
-        ["Cache-Control": "public", "Expires": "Wed, 21 Oct 2099 07:28:00 GMT", "Last-Modified": "Wed, 21 Oct 2026 07:28:00 GMT"]
+        ["Cache-Control": "must-revalidate"],
+        ["Cache-Control": "public, must-revalidate", "Expires": "Wed, 21 Oct 2099 07:28:00 GMT", "ETag": "\"v1\""]
     ])
     func revalidatesResponsesWithoutMaxAge(headers: [String: String]) throws {
         let cache = makeCache()
+        let expectedCacheControl = headers["Cache-Control"].map { "\($0), max-age=0" } ?? "max-age=0"
 
-        cache.storeCachedResponse(try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: headers), for: request)
+        cache.storeCachedResponse(
+            try cachedResponse(status: 200, body: CRLFixtures.empty, url: url, headers: headers),
+            for: request
+        )
 
         let stored = try #require(cache.cachedResponse(for: request))
         let response = try #require(stored.response as? HTTPURLResponse)
         #expect(stored.data == CRLFixtures.empty)
-        #expect(response.value(forHTTPHeaderField: "Cache-Control") == "max-age=0")
-        #expect(response.value(forHTTPHeaderField: "Expires") == nil)
-        #expect(response.value(forHTTPHeaderField: "ETag") == headers["ETag"])
-        #expect(response.value(forHTTPHeaderField: "Last-Modified") == headers["Last-Modified"])
+        #expect(response.value(forHTTPHeaderField: "Cache-Control") == expectedCacheControl)
+        for name in ["Expires", "ETag", "Last-Modified"] {
+            #expect(response.value(forHTTPHeaderField: name) == headers[name])
+        }
     }
 
     @Test("The data task variant also stores a response without max-age to revalidate")
