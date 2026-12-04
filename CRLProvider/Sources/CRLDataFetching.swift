@@ -57,25 +57,82 @@ final class NetworkClientCRLFetcher: CRLDataFetching, @unchecked Sendable {
     }
 }
 
-/// A cache that stores only successful (2xx) responses.
+/// A cache that stores only successful (2xx) responses whose body decodes as a CRL, and makes every
+/// stored response without a `max-age` revalidate.
 ///
 /// A CRL host can answer an error such as 403 or 404 with caching headers, and `URLCache` would store
-/// it under the same URL, replacing the CRL we hold. Then the stale copy that `CRLProvider.getCRL`
-/// falls back to when a request fails would be gone. Refusing to store error responses keeps the
-/// last good CRL until a newer successful response replaces it.
+/// it under the same URL, replacing the CRL we hold. A 200 can also carry something that isn't a CRL,
+/// such as a captive portal page. Then the stale copy that `CRLProvider.getCRL` falls back to when a
+/// request fails would be gone, and every later lookup would be `.malformed`. Refusing to store
+/// either keeps the last good CRL until a newer valid one replaces it. A response that isn't stored
+/// is still returned to the caller of that request, so `getCRL` reports `.malformed` for it.
+///
+/// Without `max-age`, `URLCache` can still treat a response as fresh from `Expires` or a heuristic
+/// based on `Last-Modified`, and serve it with no request. A CRL we hold must be checked with the
+/// server unless the server gave it a `max-age`, so for such a response `max-age=0` is added to its
+/// `Cache-Control`. Its other directives and headers are kept, and `max-age` takes precedence over
+/// `Expires`. It keeps its `ETag` and `Last-Modified`, so the check is a conditional GET.
+/// A stored response is still returned when a request fails, however old, because the fallback
+/// request ignores freshness.
 final class CRLURLCache: URLCache {
     override func storeCachedResponse(_ cachedResponse: CachedURLResponse, for request: URLRequest) {
         guard Self.isSuccess(cachedResponse) else { return }
-        super.storeCachedResponse(cachedResponse, for: request)
+        super.storeCachedResponse(Self.requiringRevalidationWithoutMaxAge(cachedResponse), for: request)
     }
 
     override func storeCachedResponse(_ cachedResponse: CachedURLResponse, for dataTask: URLSessionDataTask) {
         guard Self.isSuccess(cachedResponse) else { return }
-        super.storeCachedResponse(cachedResponse, for: dataTask)
+        super.storeCachedResponse(Self.requiringRevalidationWithoutMaxAge(cachedResponse), for: dataTask)
     }
 
     private static func isSuccess(_ cachedResponse: CachedURLResponse) -> Bool {
-        guard let response = cachedResponse.response as? HTTPURLResponse else { return false }
-        return (200..<300).contains(response.statusCode)
+        guard let response = cachedResponse.response as? HTTPURLResponse,
+              (200..<300).contains(response.statusCode) else { return false }
+        return (try? ParsedCRL(derEncoded: cachedResponse.data)) != nil
+    }
+
+    /// Returns `cachedResponse` unchanged if the server gave it a `max-age`, and otherwise a copy
+    /// whose `Cache-Control` also has `max-age=0`, so it is stale as soon as it is stored.
+    private static func requiringRevalidationWithoutMaxAge(_ cachedResponse: CachedURLResponse) -> CachedURLResponse {
+        guard let response = cachedResponse.response as? HTTPURLResponse, !hasMaxAge(response) else {
+            return cachedResponse
+        }
+
+        var headers: [String: String] = [:]
+        var directives: [String] = []
+        for (key, value) in response.allHeaderFields {
+            guard let key = key as? String, let value = value as? String else { continue }
+            if key.lowercased() == "cache-control" {
+                directives = value.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
+            } else {
+                headers[key] = value
+            }
+        }
+        headers["Cache-Control"] = (directives + ["max-age=0"]).joined(separator: ", ")
+
+        guard let url = response.url,
+              let revalidating = HTTPURLResponse(
+                url: url,
+                statusCode: response.statusCode,
+                httpVersion: nil,
+                headerFields: headers
+              ) else {
+            return cachedResponse
+        }
+        return CachedURLResponse(
+            response: revalidating,
+            data: cachedResponse.data,
+            userInfo: cachedResponse.userInfo,
+            storagePolicy: cachedResponse.storagePolicy
+        )
+    }
+
+    /// Whether the server gave the response a `max-age`. `s-maxage` is not counted: it applies only
+    /// to shared caches, and this is a private cache.
+    private static func hasMaxAge(_ response: HTTPURLResponse) -> Bool {
+        guard let value = response.value(forHTTPHeaderField: "Cache-Control") else { return false }
+        return value.split(separator: ",").contains { directive in
+            directive.trimmingCharacters(in: .whitespaces).lowercased().hasPrefix("max-age=")
+        }
     }
 }
