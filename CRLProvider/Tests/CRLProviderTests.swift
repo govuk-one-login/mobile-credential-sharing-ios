@@ -63,6 +63,39 @@ struct CRLProviderTests {
         #expect(result == .malformed)
     }
 
+    @Test("A malformed 200 does not replace a valid stored CRL, which later lookups still return")
+    func malformedResponseKeepsValidStoredCopy() async throws {
+        let valid = try ParsedCRL(derEncoded: fresh)
+        let fetcher = CacheBackedMockFetcher(responses: [
+            .body(fresh),
+            .body(Data("<html>captive portal</html>".utf8)),
+            .failure(URLError(.notConnectedToInternet))
+        ])
+        let sut = try makeProvider(fetcher: fetcher)
+
+        let first = try await sut.getCRL(for: url)
+        let malformed = try await sut.getCRL(for: url, forceRevalidation: true)
+        let afterwards = try await sut.getCRL(for: url, forceRevalidation: true)
+
+        #expect(first == .available(valid))
+        #expect(malformed == .malformed)
+        #expect(fetcher.cache.cachedResponse(for: URLRequest(url: url))?.data == fresh)
+        // The next request fails, so the stored copy is the fallback, and it is still the valid CRL.
+        #expect(afterwards == .available(valid))
+    }
+
+    @Test("A non-success status does not replace a valid stored CRL either")
+    func errorResponseKeepsValidStoredCopy() async throws {
+        let valid = try ParsedCRL(derEncoded: fresh)
+        let fetcher = CacheBackedMockFetcher(responses: [.body(fresh), .body(Data("not found".utf8), status: 404)])
+        let sut = try makeProvider(fetcher: fetcher)
+
+        _ = try await sut.getCRL(for: url)
+        let result = try await sut.getCRL(for: url, forceRevalidation: true)
+
+        #expect(result == .available(valid))
+    }
+
     // MARK: - Failure with a stored copy
 
     @Test("A network failure falls back to the stored copy, however old")
