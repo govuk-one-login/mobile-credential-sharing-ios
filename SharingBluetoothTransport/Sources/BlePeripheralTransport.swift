@@ -12,6 +12,8 @@ public protocol BlePeripheralTransportProtocol: AnyObject {
 
 public final class BlePeripheralTransport: NSObject, BlePeripheralTransportProtocol {
     public static let defaultMaxReceiveBufferSize = 64 * 1024
+    private static let maximumMdocUpdateValueLength = 512
+    private static let firstByteHeaderCount = 1
     
     public weak var delegate: BluetoothTransportDelegate?
 
@@ -92,9 +94,13 @@ public extension BlePeripheralTransport {
             return
         }
         
-        // Get the Maximum Transmission Unit from the subscribed Central, subtract 1 byte to allow for first byte value
-        /// The `subscribedCentral.maximumUpdateValueLength` from CoreBluetooth already subtracts the 3 BLE overhead bytes
-        let maximumUpdateValueLength: Int = (subscribedCentral.maximumUpdateValueLength - 1)
+        // Get the Maximum Transmission Unit from the subscribed Central
+        /// The `subscribedCentral.maximumUpdateValueLength` from CoreBluetooth already subtracts the 3 BLE overhead bytes.
+        /// Returns a maximum of 512
+        let maximumUpdateValueLength: Int = min(
+            subscribedCentral.maximumUpdateValueLength,
+            Self.maximumMdocUpdateValueLength
+        ) - Self.firstByteHeaderCount // subtract 1 byte to allow for first byte value
         Logger.log("Calculated chunk size: \(maximumUpdateValueLength)")
         
         var dataToSend = data
