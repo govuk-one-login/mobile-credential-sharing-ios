@@ -1,4 +1,5 @@
 import Foundation
+import Networking
 
 @testable import CRLProvider
 
@@ -32,7 +33,7 @@ final class MockCRLFetcher: CRLDataFetching, @unchecked Sendable {
 }
 
 /// Builds a provider from a temporary configuration plist. A `fetcher` of `nil` uses the default.
-func makeProvider(fetcher: MockCRLFetcher?, prefetchURLs: [String] = []) throws -> CRLProvider {
+func makeProvider(fetcher: (any CRLDataFetching)?, prefetchURLs: [String] = []) throws -> CRLProvider {
     let strings = prefetchURLs.map { "<string>\($0)</string>" }.joined()
     let plist = """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -49,4 +50,55 @@ func makeProvider(fetcher: MockCRLFetcher?, prefetchURLs: [String] = []) throws 
         return try CRLProvider(configurationURL: file, fetcher: fetcher)
     }
     return try CRLProvider(configurationURL: file)
+}
+
+/// Answers each network request from `responses`, in order, and keeps what it receives in a real
+/// `CRLURLCache`, the way the shared fetcher's session does. A `.returnCacheDataDontLoad` request is
+/// answered from that cache and never uses the network.
+///
+/// A non-success status throws, like `NetworkClient`. This runs the real storage rules of
+/// `CRLURLCache` through `CRLProvider.getCRL`, which a mock that returns bytes directly cannot.
+final class CacheBackedMockFetcher: CRLDataFetching, @unchecked Sendable {
+    enum Response {
+        case body(Data, status: Int = 200)
+        case failure(any Error)
+    }
+
+    let cache = CRLURLCache(memoryCapacity: 1_000_000, diskCapacity: 0, directory: nil)
+    private let lock = NSLock()
+    private var queue: [Response]
+
+    init(responses: [Response]) {
+        queue = responses
+    }
+
+    func data(for request: URLRequest) async throws -> Data {
+        if request.cachePolicy == .returnCacheDataDontLoad {
+            guard let stored = cache.cachedResponse(for: request) else { throw URLError(.resourceUnavailable) }
+            return stored.data
+        }
+
+        switch next() {
+        case .failure(let error):
+            throw error
+        case .body(let body, let status):
+            guard let url = request.url,
+                  let response = HTTPURLResponse(
+                    url: url,
+                    statusCode: status,
+                    httpVersion: nil,
+                    headerFields: ["Cache-Control": "max-age=3600"]
+                  ) else { throw URLError(.badURL) }
+            cache.storeCachedResponse(CachedURLResponse(response: response, data: body), for: request)
+            guard (200..<300).contains(status) else { throw ServerError(endpoint: "crl", errorCode: status) }
+            return body
+        }
+    }
+
+    // Synchronous on purpose: `NSLock.lock()` is unavailable from asynchronous contexts.
+    private func next() -> Response {
+        lock.lock()
+        defer { lock.unlock() }
+        return queue.isEmpty ? .failure(URLError(.notConnectedToInternet)) : queue.removeFirst()
+    }
 }
