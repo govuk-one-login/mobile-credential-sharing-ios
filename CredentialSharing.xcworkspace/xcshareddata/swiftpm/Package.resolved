@@ -1,5 +1,5 @@
 {
-  "originHash" : "eabe0bb24698cae02a94a83349dfa30421514a4a5b20c7780e60425157f647d6",
+  "originHash" : "b21c64cd3f96b7a1d3d2f1e5f29d8ebb77542f681c41f2f5f49cb7d69e1b5da5",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -141,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/govuk-one-login/mobile-ios-networking.git",
       "state" : {
-        "revision" : "c2ad32a7c6f88c678fbb3c88e1ce2b755603b87f",
-        "version" : "4.6.0"
+        "revision" : "47c3769c06494649fa09733ede0b2feccc4b71b5",
+        "version" : "4.7.0"
       }
     },
     {

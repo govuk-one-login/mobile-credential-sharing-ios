@@ -2,7 +2,7 @@ import CoreBluetooth
 import SharingBluetoothTransport
 
 class MockBlePeripheralTransport: BlePeripheralTransportProtocol {
-    weak var delegate: (any BluetoothTransportDelegate)?
+    weak var delegate: (any BlePeripheralTransportDelegate)?
     
     var mockPeripheralManagerState: CBManagerState
     
