@@ -111,7 +111,7 @@ extension ParsedCRL {
 
     private static func parseTBS(_ node: ASN1Node) throws -> TBS {
         try DER.sequence(node, identifier: .sequence) { nodes in
-            let version = try nextIs(.integer, &nodes) ? try Int(derEncoded: &nodes) : nil
+            let version = nextIs(.integer, nodes) ? try Int(derEncoded: &nodes) : nil
             let algorithm = try AlgorithmIdentifier(derEncoded: &nodes)
 
             guard let issuerNode = nodes.next() else {
@@ -120,10 +120,10 @@ extension ParsedCRL {
             let issuer = try DistinguishedName(derEncoded: issuerNode)
 
             let thisUpdate = try parseTime(&nodes)
-            let nextUpdate = try nextIsTime(&nodes) ? try parseTime(&nodes) : nil
+            let nextUpdate = nextIsTime(nodes) ? try parseTime(&nodes) : nil
 
             var revoked: [RevokedCertificate] = []
-            if try nextIs(.sequence, &nodes), let listNode = nodes.next() {
+            if nextIs(.sequence, nodes), let listNode = nodes.next() {
                 revoked = try DER.sequence(of: RevokedCertificate.self, identifier: .sequence, rootNode: listNode)
             }
 
@@ -157,12 +157,12 @@ extension ParsedCRL {
     // MARK: - Helpers
 
     /// Whether the next node has `identifier`, without consuming it.
-    private static func nextIs(_ identifier: ASN1Identifier, _ nodes: inout ASN1NodeCollection.Iterator) throws -> Bool {
+    private static func nextIs(_ identifier: ASN1Identifier, _ nodes: ASN1NodeCollection.Iterator) -> Bool {
         var copy = nodes
         return copy.next()?.identifier == identifier
     }
 
-    private static func nextIsTime(_ nodes: inout ASN1NodeCollection.Iterator) throws -> Bool {
+    private static func nextIsTime(_ nodes: ASN1NodeCollection.Iterator) -> Bool {
         var copy = nodes
         guard let identifier = copy.next()?.identifier else { return false }
         return identifier == .utcTime || identifier == .generalizedTime
