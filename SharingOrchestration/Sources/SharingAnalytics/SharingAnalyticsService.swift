@@ -27,6 +27,16 @@ public struct AnalyticsCopy {
     }
 }
 
+/// A screen's position in the flow. Raw values are the logged taxonomy strings.
+public enum ScreenClass: String, Equatable {
+    case readiness = "READINESS"
+    case progress = "PROGRESS"
+    case engagement = "ENGAGEMENT"
+    case consent = "CONSENT"
+    case resolution = "RESOLUTION"
+    case error = "ERROR"
+}
+
 public enum SharingScreen: Equatable {
     case getReadyToShare
     case bluetoothPermissionDenied
@@ -43,103 +53,127 @@ public enum SharingScreen: Equatable {
     case bluetoothOffError
     case unfulfillableRequest
     case bluetoothConnectionError
-    
+
     // TODO: DCMAW-17154 Add all other specific errors, then remove this legacy screen
     case error
-    
+
     /// The firebase screen id
-    public var id: String {
-        switch self {
-        case .getReadyToShare:
-            "3f5c1d0b-8068-4e19-8300-37f7bb468ff5"
-        case .bluetoothPermissionDenied:
-            "9b4d6c72-2af5-4f9a-aadd-e9ac3ad1ccb8"
-        case .turnOnBluetooth:
-            "d64962b9-def5-4b13-9c3c-128d51353fe7"
-        case .bluetoothRestricted:
-            "19401e1a-55fb-4672-93f7-9e36eb62e22b"
-        case .gettingListOfDetails:
-            "06328966-cd42-49c4-a573-9140ace45297"
-        case .sharingYourDetails:
-            "aedea082-0575-4f4e-babf-b2221d74756f"
-        case .qrCode:
-            "29fd14a3-4390-4939-9d57-d9fe8cf61811"
-        case .consent:
-            "ac1f2e03-2b4e-4804-8c16-2d18c37b0f9e"
-        case .moreAboutDVS:
-            "288470f5-8bdb-43cf-8cd7-38bcd241413b"
-        case .detailsShared:
-            "c2ccd487-c0e0-4ef8-943b-c555c4856a2c"
-        case .genericError:
-            "9bf821af-e8ff-41cf-a311-4b6cec989315"
-        case .readerAuthError:
-            "d3e44133-024c-4ce8-84bf-7bed9c01ff96"
-        case .bluetoothOffError:
-            "39d15d7b-e43b-4a45-b0f7-8b6da1249d90"
-        case .unfulfillableRequest:
-            "1c5c61b3-b8d4-4355-9be3-b26440a43b3f"
-        case .bluetoothConnectionError:
-            "c70e0a2f-7818-4561-b41a-7dc8528856ae"
-        case .error:
-            // Legacy placeholder, used by `ErrorViewController`
-            "0000"
-        }
-    }
-    
+    public var id: String { details.id }
+
     /// The screen's analytics copy: its localisation key plus any analytics-only
     /// substitutions for the template's placeholders.
-    public var title: AnalyticsCopy {
-        switch self {
-        case .getReadyToShare:
-            AnalyticsCopy("getReadyToShareTitle")
-        case .bluetoothPermissionDenied:
-            AnalyticsCopy("bluetoothDeniedTitle")
-        case .turnOnBluetooth:
-            AnalyticsCopy("turnOnBluetoothTitle")
-        case .bluetoothRestricted:
-            AnalyticsCopy("bluetoothRestrictedTitle")
-        case .gettingListOfDetails:
-            AnalyticsCopy("progressGettingListOfDetails")
-        case .sharingYourDetails:
-            AnalyticsCopy("progressSharingYourDetails")
-        case .qrCode:
-            AnalyticsCopy("qrCodeTitle")
-        case .consent:
-            AnalyticsCopy("consentTitle")
-        case .moreAboutDVS:
-            AnalyticsCopy("moreAboutDVSTitle", substitutions: ["dvsAnalyticsName"])
-        case .detailsShared:
-            AnalyticsCopy("detailsSharedTitle")
-        case .genericError:
-            AnalyticsCopy("genericErrorTitle")
-        case .readerAuthError:
-            AnalyticsCopy("readerAuthErrorTitle")
-        case .bluetoothOffError:
-            AnalyticsCopy("bluetoothOffErrorTitle")
-        case .unfulfillableRequest:
-            AnalyticsCopy("unfulfillableRequestTitle")
-        case .bluetoothConnectionError:
-            AnalyticsCopy("bluetoothConnectionErrorTitle")
-        case .error:
-            AnalyticsCopy("error")
-        }
-    }
+    public var title: AnalyticsCopy { details.title }
 
     /// The current presentation position in the flow
-    public var screenClass: String {
+    public var screenClass: ScreenClass { details.screenClass }
+}
+
+private extension SharingScreen {
+    /// Everything analytics needs to know about a screen, defined once per case.
+    struct Details {
+        let id: String
+        let title: AnalyticsCopy
+        let screenClass: ScreenClass
+    }
+
+    var details: Details {
         switch self {
-        case .getReadyToShare, .turnOnBluetooth, .bluetoothPermissionDenied, .bluetoothRestricted:
-            "READINESS"
-        case .gettingListOfDetails, .sharingYourDetails:
-            "PROGRESS"
+        case .getReadyToShare:
+            Details(
+                id: "3f5c1d0b-8068-4e19-8300-37f7bb468ff5",
+                title: AnalyticsCopy("getReadyToShareTitle"),
+                screenClass: .readiness
+            )
+        case .bluetoothPermissionDenied:
+            Details(
+                id: "9b4d6c72-2af5-4f9a-aadd-e9ac3ad1ccb8",
+                title: AnalyticsCopy("bluetoothDeniedTitle"),
+                screenClass: .readiness
+            )
+        case .turnOnBluetooth:
+            Details(
+                id: "d64962b9-def5-4b13-9c3c-128d51353fe7",
+                title: AnalyticsCopy("turnOnBluetoothTitle"),
+                screenClass: .readiness
+            )
+        case .bluetoothRestricted:
+            Details(
+                id: "19401e1a-55fb-4672-93f7-9e36eb62e22b",
+                title: AnalyticsCopy("bluetoothRestrictedTitle"),
+                screenClass: .readiness
+            )
+        case .gettingListOfDetails:
+            Details(
+                id: "06328966-cd42-49c4-a573-9140ace45297",
+                title: AnalyticsCopy("progressGettingListOfDetails"),
+                screenClass: .progress
+            )
+        case .sharingYourDetails:
+            Details(
+                id: "aedea082-0575-4f4e-babf-b2221d74756f",
+                title: AnalyticsCopy("progressSharingYourDetails"),
+                screenClass: .progress
+            )
         case .qrCode:
-            "ENGAGEMENT"
-        case .consent, .moreAboutDVS:
-            "CONSENT"
-        case .detailsShared, .genericError, .readerAuthError, .bluetoothOffError, .unfulfillableRequest, .bluetoothConnectionError:
-            "RESOLUTION"
+            Details(
+                id: "29fd14a3-4390-4939-9d57-d9fe8cf61811",
+                title: AnalyticsCopy("qrCodeTitle"),
+                screenClass: .engagement
+            )
+        case .consent:
+            Details(
+                id: "ac1f2e03-2b4e-4804-8c16-2d18c37b0f9e",
+                title: AnalyticsCopy("consentTitle"),
+                screenClass: .consent
+            )
+        case .moreAboutDVS:
+            Details(
+                id: "288470f5-8bdb-43cf-8cd7-38bcd241413b",
+                title: AnalyticsCopy("moreAboutDVSTitle", substitutions: ["dvsAnalyticsName"]),
+                screenClass: .consent
+            )
+        case .detailsShared:
+            Details(
+                id: "c2ccd487-c0e0-4ef8-943b-c555c4856a2c",
+                title: AnalyticsCopy("detailsSharedTitle"),
+                screenClass: .resolution
+            )
+        case .genericError:
+            Details(
+                id: "9bf821af-e8ff-41cf-a311-4b6cec989315",
+                title: AnalyticsCopy("genericErrorTitle"),
+                screenClass: .resolution
+            )
+        case .readerAuthError:
+            Details(
+                id: "d3e44133-024c-4ce8-84bf-7bed9c01ff96",
+                title: AnalyticsCopy("readerAuthErrorTitle"),
+                screenClass: .resolution
+            )
+        case .bluetoothOffError:
+            Details(
+                id: "39d15d7b-e43b-4a45-b0f7-8b6da1249d90",
+                title: AnalyticsCopy("bluetoothOffErrorTitle"),
+                screenClass: .resolution
+            )
+        case .unfulfillableRequest:
+            Details(
+                id: "1c5c61b3-b8d4-4355-9be3-b26440a43b3f",
+                title: AnalyticsCopy("unfulfillableRequestTitle"),
+                screenClass: .resolution
+            )
+        case .bluetoothConnectionError:
+            Details(
+                id: "c70e0a2f-7818-4561-b41a-7dc8528856ae",
+                title: AnalyticsCopy("bluetoothConnectionErrorTitle"),
+                screenClass: .resolution
+            )
         case .error:
-            "ERROR"
+            Details(
+                id: "0000",
+                title: AnalyticsCopy("error"),
+                screenClass: .error
+            )
         }
     }
 }
@@ -160,7 +194,7 @@ public enum SharingEvent: String {
     case continueWithTheCheckButton
     case continueButton
     case qrScreenshotAlertOkButton
-    
+
     /// The button's analytics copy: its localisation key plus any analytics-only
     /// substitutions. Reuses the on-screen key where the copy matches, so there
     /// is a single source of truth; the agree button is the exception, using a
