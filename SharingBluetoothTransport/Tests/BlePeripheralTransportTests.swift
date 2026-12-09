@@ -685,6 +685,77 @@ struct BlePeripheralTransportTests {
         #expect(sut.pendingData == Data(repeating: 0xAA, count: 8))
     }
 
+    // MARK: - Maximum update value length cap (512) tests
+
+    @Test("Chunk size is capped at 512 minus header when central reports a larger maximumUpdateValueLength")
+    func chunkSizeIsCappedAtMaximumWhenCentralReportsLargerValue() {
+        // Given - central reports 2000, which must be capped to 512, so chunk size == 511
+        establishConnection(mtu: 2000)
+        let data = Data(repeating: 0xAA, count: 1500)
+
+        // When
+        sut.send(data)
+
+        // Then - 511 + 511 + 478 payload bytes
+        let chunks = mockPeripheralManager.allUpdateValueData
+        #expect(chunks.count == 3)
+        #expect(chunks.allSatisfy { $0.count <= 512 })
+        #expect(chunks[0].count == 512)
+        #expect(chunks[1].count == 512)
+        #expect(chunks[2].count == 1 + 478)
+    }
+
+    @Test("Chunk size is not capped when central reports exactly 512")
+    func chunkSizeIsNotCappedWhenCentralReportsExactlyMaximum() {
+        // Given - 512 is the boundary, chunk size == 511
+        establishConnection(mtu: 512)
+        let data = Data(repeating: 0xAA, count: 1022)
+
+        // When
+        sut.send(data)
+
+        // Then - 511 + 511
+        let chunks = mockPeripheralManager.allUpdateValueData
+        #expect(chunks.count == 2)
+        #expect(chunks[0].count == 512)
+        #expect(chunks[1].count == 512)
+        #expect(chunks[0].first == MessageDataFirstByte.moreData.rawValue)
+        #expect(chunks[1].first == MessageDataFirstByte.endOfData.rawValue)
+    }
+
+    @Test("Chunk size uses central value when it is below the 512 cap")
+    func chunkSizeUsesCentralValueWhenBelowMaximum() {
+        // Given - 511 is just under the cap, chunk size == 510
+        establishConnection(mtu: 511)
+        let data = Data(repeating: 0xAA, count: 511)
+
+        // When
+        sut.send(data)
+
+        // Then - 510 + 1
+        let chunks = mockPeripheralManager.allUpdateValueData
+        #expect(chunks.count == 2)
+        #expect(chunks[0].count == 511)
+        #expect(chunks[1].count == 2)
+    }
+
+    @Test("Capped chunks reassemble to the original payload")
+    func cappedChunksReassembleToOriginalPayload() {
+        // Given
+        establishConnection(mtu: 4096)
+        let data = Data((0..<2000).map { UInt8($0 % 256) })
+
+        // When
+        sut.send(data)
+
+        // Then
+        let chunks = mockPeripheralManager.allUpdateValueData
+        #expect(chunks.dropLast().allSatisfy { $0.first == MessageDataFirstByte.moreData.rawValue })
+        #expect(chunks.last?.first == MessageDataFirstByte.endOfData.rawValue)
+        let reassembled = chunks.reduce(Data()) { $0 + $1.dropFirst() }
+        #expect(reassembled == data)
+    }
+
     // MARK: - handleManagerIsReady tests
     @Test("handleManagerIsReady resends pendingData")
     func handleManagerIsReadyResendsPendingData() {
