@@ -40,6 +40,12 @@ extension HolderNavigationController {
         case .bluetoothConnection:
             Logger.log("Failed with Bluetooth connection error: \(errorDescription)", level: .error)
             showBluetoothConnectionError(errorDescription: errorDescription)
+        case .portraitMissing:
+            Logger.log("Failed with missing portrait: \(errorDescription)", level: .error)
+            showMissingPortraitError(errorDescription: errorDescription)
+        case .tooManyAgeAttributes:
+            Logger.log("Failed with too many age attributes: \(errorDescription)", level: .error)
+            showTooManyAgeAttributesError(errorDescription: errorDescription)
         case .connectionInterrupted,
              .requestCannotBeUsed,
              .credentialUnavailable,
@@ -110,6 +116,30 @@ extension HolderNavigationController {
         navigateTo(
             ResolutionFailureViewController(
                 viewModel: .bluetoothConnectionError(
+                    errorDescription: errorDescription,
+                    orchestrator: orchestrator,
+                    analyticsService: analyticsService
+                )
+            )
+        )
+    }
+
+    private func showMissingPortraitError(errorDescription: String) {
+        navigateTo(
+            ResolutionFailureViewController(
+                viewModel: .missingPortraitError(
+                    errorDescription: errorDescription,
+                    orchestrator: orchestrator,
+                    analyticsService: analyticsService
+                )
+            )
+        )
+    }
+
+    private func showTooManyAgeAttributesError(errorDescription: String) {
+        navigateTo(
+            ResolutionFailureViewController(
+                viewModel: .tooManyAgeAttributesError(
                     errorDescription: errorDescription,
                     orchestrator: orchestrator,
                     analyticsService: analyticsService

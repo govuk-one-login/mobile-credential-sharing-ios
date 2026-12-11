@@ -53,6 +53,8 @@ public enum SharingScreen: Equatable {
     case bluetoothOffError
     case unfulfillableRequest
     case bluetoothConnectionError
+    case missingPortraitError
+    case tooManyAgeAttributesError
 
     // TODO: DCMAW-17154 Add all other specific errors, then remove this legacy screen
     case error
@@ -166,6 +168,18 @@ private extension SharingScreen {
             Details(
                 id: "c70e0a2f-7818-4561-b41a-7dc8528856ae",
                 title: AnalyticsCopy("bluetoothConnectionErrorTitle"),
+                screenClass: .resolution
+            )
+        case .missingPortraitError:
+            Details(
+                id: "2e6818ed-58bc-4b95-8e68-1e558dd441d0",
+                title: AnalyticsCopy("missingPortraitErrorTitle"),
+                screenClass: .resolution
+            )
+        case .tooManyAgeAttributesError:
+            Details(
+                id: "a4b6baab-0f41-44e2-8452-8e37a53eb538",
+                title: AnalyticsCopy("tooManyAgeAttributesErrorTitle"),
                 screenClass: .resolution
             )
         case .error:
