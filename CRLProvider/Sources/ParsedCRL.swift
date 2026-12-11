@@ -12,13 +12,20 @@ import X509
 /// verification uses the bytes that were signed and never a re-encoding of this model. Integers keep
 /// full precision, and every extension, known or not, is kept with its critical flag and value.
 ///
-/// Constructed only by ``init(derEncoded:)``. All properties are immutable value types.
+/// Constructed only by ``init(derEncoded:)``: the memberwise initialisers here and on the nested
+/// types are private, so a `ParsedCRL` always comes from decoding. All properties are immutable value
+/// types.
 struct ParsedCRL: Sendable, Equatable {
     /// An `AlgorithmIdentifier`, with its parameters kept as encoded.
     struct AlgorithmIdentifier: Sendable, Equatable {
         let algorithm: ASN1ObjectIdentifier
         /// The complete DER encoding of the parameters, or `nil` if the field is absent.
         let parameters: Data?
+
+        private init(algorithm: ASN1ObjectIdentifier, parameters: Data?) {
+            self.algorithm = algorithm
+            self.parameters = parameters
+        }
     }
 
     /// An entry in `revokedCertificates`.
@@ -27,6 +34,12 @@ struct ParsedCRL: Sendable, Equatable {
         let revocationDate: Date
         /// The entry's extensions, in encoded order, including unknown ones.
         let extensions: [Certificate.Extension]
+
+        private init(serialNumber: Certificate.SerialNumber, revocationDate: Date, extensions: [Certificate.Extension]) {
+            self.serialNumber = serialNumber
+            self.revocationDate = revocationDate
+            self.extensions = extensions
+        }
     }
 
     /// The complete original DER encoding.
@@ -60,6 +73,38 @@ struct ParsedCRL: Sendable, Equatable {
     /// The signature bytes, with `signaturePaddingBits` unused bits at the end.
     let signature: Data
     let signaturePaddingBits: Int
+
+    private init(
+        derEncoded: Data,
+        tbsCertListDER: Data,
+        version: Int?,
+        tbsSignatureAlgorithm: AlgorithmIdentifier,
+        signatureAlgorithm: AlgorithmIdentifier,
+        issuer: DistinguishedName,
+        issuerDER: Data,
+        thisUpdate: Date,
+        nextUpdate: Date?,
+        crlNumber: Data?,
+        revokedCertificates: [RevokedCertificate],
+        extensions: [Certificate.Extension],
+        signature: Data,
+        signaturePaddingBits: Int
+    ) {
+        self.derEncoded = derEncoded
+        self.tbsCertListDER = tbsCertListDER
+        self.version = version
+        self.tbsSignatureAlgorithm = tbsSignatureAlgorithm
+        self.signatureAlgorithm = signatureAlgorithm
+        self.issuer = issuer
+        self.issuerDER = issuerDER
+        self.thisUpdate = thisUpdate
+        self.nextUpdate = nextUpdate
+        self.crlNumber = crlNumber
+        self.revokedCertificates = revokedCertificates
+        self.extensions = extensions
+        self.signature = signature
+        self.signaturePaddingBits = signaturePaddingBits
+    }
 }
 
 extension ParsedCRL {
