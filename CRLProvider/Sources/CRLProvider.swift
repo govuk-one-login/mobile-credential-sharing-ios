@@ -57,11 +57,17 @@ public final class CRLProvider: CRLProviderProtocol {
     /// Whether the device holds a usable CRL for every configured prefetch URL.
     ///
     /// Each configured URL is looked up in turn with ``getCRL(for:forceRevalidation:)``, so the cache
-    /// decides whether it is served from storage or fetched. The result is `.updateRequired` as soon as
-    /// one URL has no usable CRL: it is unavailable, malformed, has no `nextUpdate`, or has passed its
-    /// `nextUpdate` (judged against the clock, whatever the HTTP cache says about freshness). The
-    /// remaining URLs are not looked up. Otherwise, including when no URLs are configured (no requests
-    /// are made), the result is `.ready`.
+    /// decides whether it is served from storage or fetched. A CRL is usable while the clock is at or
+    /// before its `nextUpdate`, whatever the HTTP cache says about freshness.
+    ///
+    /// If the CRL obtained has passed its `nextUpdate`, or has none, the HTTP cache may still have
+    /// regarded the stored copy as fresh, so it is looked up once more with a forced revalidation in
+    /// case the server has published a newer one. An unavailable or malformed lookup is not retried:
+    /// `getCRL` has already tried the network and fallen back to the stored copy.
+    ///
+    /// The result is `.updateRequired` as soon as one URL has no usable CRL, and the remaining URLs are
+    /// not looked up. Otherwise, including when no URLs are configured (no requests are made), the
+    /// result is `.ready`.
     ///
     /// Only ``prefetchURLs`` count. URLs passed to `getCRL` elsewhere never affect the result. This
     /// does not check whether any certificate is revoked.
@@ -71,8 +77,11 @@ public final class CRLProvider: CRLProviderProtocol {
     public func refresh() async throws -> CRLRefreshResult {
         for url in prefetchURLs {
             switch try await getCRL(for: url) {
-            case .available(let crl):
-                guard let nextUpdate = crl.nextUpdate, now() <= nextUpdate else {
+            case .available(let crl) where isCurrent(crl):
+                continue
+            case .available:
+                guard case .available(let revalidated) = try await getCRL(for: url, forceRevalidation: true),
+                      isCurrent(revalidated) else {
                     return .updateRequired
                 }
             case .malformed, .unavailable:
@@ -81,7 +90,13 @@ public final class CRLProvider: CRLProviderProtocol {
         }
         return .ready
     }
-   
+
+    /// Whether `crl` is still within its validity: it has a `nextUpdate`, and the clock hasn't passed it.
+    private func isCurrent(_ crl: ParsedCRL) -> Bool {
+        guard let nextUpdate = crl.nextUpdate else { return false }
+        return now() <= nextUpdate
+    }
+
     /// Supplies the decoded CRL at `url`.
     ///
     /// The cache does the freshness work. A stored response is reused without a request only while

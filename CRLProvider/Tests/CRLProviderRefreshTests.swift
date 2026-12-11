@@ -80,9 +80,48 @@ struct CRLProviderRefreshTests {
 
     // MARK: - AC4: expired
 
-    @Test("AC4: a CRL past its nextUpdate is update required, however the HTTP cache regards it")
+    @Test("AC4: a CRL still past its nextUpdate after a forced revalidation is update required")
     func expiredCRLIsUpdateRequired() async throws {
         let fetcher = MockCRLFetcher { _ in CRLFixtures.revoked }
+        let sut = try makeProvider(
+            fetcher: fetcher,
+            prefetchURLs: [first],
+            now: { CRLFixtures.nextUpdate.addingTimeInterval(1) }
+        )
+
+        let result = try await sut.refresh()
+
+        #expect(result == .updateRequired)
+        #expect(fetcher.requests.map(\.cachePolicy) == [.useProtocolCachePolicy, .reloadRevalidatingCacheData])
+    }
+
+    @Test("An expired CRL is revalidated, and a newer CRL from the server is ready")
+    func expiredCRLReplacedByRevalidationIsReady() async throws {
+        let newer = try CRLFixtures.make(nextUpdate: CRLFixtures.nextUpdate.addingTimeInterval(86_400 * 7))
+        let fetcher = MockCRLFetcher { request in
+            request.cachePolicy == .reloadRevalidatingCacheData ? newer : CRLFixtures.revoked
+        }
+        let sut = try makeProvider(
+            fetcher: fetcher,
+            prefetchURLs: [first, second],
+            now: { CRLFixtures.nextUpdate.addingTimeInterval(1) }
+        )
+
+        let result = try await sut.refresh()
+
+        #expect(result == .ready)
+        #expect(fetcher.requests.map(\.cachePolicy) == [
+            .useProtocolCachePolicy, .reloadRevalidatingCacheData,
+            .useProtocolCachePolicy, .reloadRevalidatingCacheData
+        ])
+    }
+
+    @Test("An expired CRL whose revalidation fails is update required")
+    func expiredCRLWithFailedRevalidationIsUpdateRequired() async throws {
+        let fetcher = MockCRLFetcher { request in
+            if request.cachePolicy == .reloadRevalidatingCacheData { throw URLError(.notConnectedToInternet) }
+            return CRLFixtures.revoked // The first lookup, and the stored copy the failed revalidation falls back to
+        }
         let sut = try makeProvider(
             fetcher: fetcher,
             prefetchURLs: [first],
@@ -109,7 +148,8 @@ struct CRLProviderRefreshTests {
         let result = try await sut.refresh()
 
         #expect(result == .updateRequired)
-        #expect(fetcher.requests.compactMap(\.url?.absoluteString) == [first, second])
+        // first is current; second is expired, revalidated and still expired; third is not looked up.
+        #expect(fetcher.requests.compactMap(\.url?.absoluteString) == [first, second, second])
     }
 
     // MARK: - CRLs that are not usable
@@ -136,6 +176,17 @@ struct CRLProviderRefreshTests {
         let result = try await sut.refresh()
 
         #expect(result == .updateRequired)
+        #expect(fetcher.requests.map(\.cachePolicy) == [.useProtocolCachePolicy, .reloadRevalidatingCacheData])
+    }
+
+    @Test("Unavailable and malformed lookups are not retried with a forced revalidation")
+    func unusableLookupsAreNotRetried() async throws {
+        let fetcher = MockCRLFetcher { _ in throw URLError(.notConnectedToInternet) }
+        let sut = try makeProvider(fetcher: fetcher, prefetchURLs: [first], now: { [beforeNextUpdate] in beforeNextUpdate })
+
+        _ = try await sut.refresh()
+
+        #expect(!fetcher.requests.map(\.cachePolicy).contains(.reloadRevalidatingCacheData))
     }
 
     // MARK: - AC5: only configured URLs
