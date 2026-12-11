@@ -54,12 +54,15 @@ public final class CRLProvider: CRLProviderProtocol {
         return .ready
     }
    
-    /// Supplies the bytes of the CRL at `url`.
+    /// Supplies the decoded CRL at `url`.
     ///
-    /// The cache does the freshness work: with the default policy a stored response is reused while
-    /// its own `max-age` allows, and otherwise revalidated with the server. If the request fails, or
-    /// the server answers with a non-success status, any stored copy is returned, however old.
-    /// Only if nothing is stored is the result `.unavailable`.
+    /// The cache does the freshness work. A stored response is reused without a request only while
+    /// the `max-age` the server gave it allows. A stored response with no `max-age` is always
+    /// revalidated with the server (see ``CRLURLCache``), as is any response whose `max-age` has
+    /// passed. If the request fails, the server answers with a non-success status, or the response
+    /// cannot be decoded as a CRL, any stored copy is returned, however old. Only if nothing is
+    /// stored is the result `.unavailable` (the request failed) or `.malformed` (the response was
+    /// not a CRL). A stored copy that cannot be decoded is `.malformed` too.
     ///
     /// URLs passed here are never added to ``prefetchURLs``.
     ///
@@ -70,22 +73,41 @@ public final class CRLProvider: CRLProviderProtocol {
         let policy: URLRequest.CachePolicy = forceRevalidation ? .reloadRevalidatingCacheData : .useProtocolCachePolicy
 
         do {
-            return .available(try await fetcher.data(for: URLRequest(url: url, cachePolicy: policy)))
+            let data = try await fetcher.data(for: URLRequest(url: url, cachePolicy: policy))
+            if let crl = try? ParsedCRL(derEncoded: data) {
+                return .available(crl)
+            }
+            // The server answered with something that isn't a CRL. `CRLURLCache` did not store it, so
+            // the copy we hold, if any, is still the last good one.
+            return await storedCRL(for: url) ?? .malformed
         } catch {
             if error is CancellationError || (error as? URLError)?.code == .cancelled {
                 throw error
             }
             // The request failed: fall back to whatever is stored. This never touches the network.
-            let storedOnly = URLRequest(url: url, cachePolicy: .returnCacheDataDontLoad)
-            if let stored = try? await fetcher.data(for: storedOnly) {
-                return .available(stored)
+            if let stored = await storedCRL(for: url) {
+                return stored
             }
-            
+
             /// A transport error (offline, timeout, …) is a network failure; anything else, including a
             /// non-success status from the server, is a response failure.
             let lookupFailure: CRLLookupFailure = error is URLError ? .network : .response
             return .unavailable(lookupFailure)
         }
+    }
+
+    /// The stored copy of the CRL at `url`, or `nil` if there is none. This never touches the network.
+    private func storedCRL(for url: URL) async -> CRLLookup? {
+        let storedOnly = URLRequest(url: url, cachePolicy: .returnCacheDataDontLoad)
+        guard let stored = try? await fetcher.data(for: storedOnly) else { return nil }
+        return Self.decode(stored)
+    }
+
+    /// Decodes CRL bytes. Only the encoding is checked: the list is not authenticated, and its dates
+    /// and extensions are left for `CoseVerification` to evaluate.
+    private static func decode(_ data: Data) -> CRLLookup {
+        guard let crl = try? ParsedCRL(derEncoded: data) else { return .malformed }
+        return .available(crl)
     }
 }
 
@@ -99,7 +121,9 @@ public enum CRLConfigurationError: Error, Equatable, Sendable {
 }
 
 enum CRLLookup: Sendable, Equatable {
-    case available(Data)
+    case available(ParsedCRL)
+    /// CRL bytes were obtained but cannot be decoded as a CRL.
+    case malformed
     case unavailable(CRLLookupFailure)
 }
 
