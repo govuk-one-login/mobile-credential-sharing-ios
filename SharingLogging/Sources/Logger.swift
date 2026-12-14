@@ -1,3 +1,4 @@
+import Foundation
 import os
 
 /// Central diagnostic logger for the credential sharing SDK.
@@ -49,11 +50,25 @@ public enum Logger {
         category: "CredentialSharing"
     )
 
+    #if DEBUG
+    /// SPIKE, DEBUG builds only: receives every message passed to `log`
+    /// (including `.private` ones, unredacted) so a host app can display
+    /// logs on device. Compiled out of release builds.
+    public static func setDebugSink(_ sink: (@Sendable (Level, String) -> Void)?) {
+        debugSink.withLock { $0 = sink }
+    }
+
+    private static let debugSink = LockedSink()
+    #endif
+
     public static func log(
         _ message: String,
         level: Level = .debug,
         privacy: Privacy = .public
     ) {
+        #if DEBUG
+        debugSink.current?(level, message)
+        #endif
         let osLevel = level.osLogType
         switch privacy {
         case .public:
@@ -63,6 +78,25 @@ public enum Logger {
         }
     }
 }
+
+#if DEBUG
+private final class LockedSink: @unchecked Sendable {
+    private let lock = NSLock()
+    private var sink: (@Sendable (Logger.Level, String) -> Void)?
+
+    var current: (@Sendable (Logger.Level, String) -> Void)? {
+        lock.lock()
+        defer { lock.unlock() }
+        return sink
+    }
+
+    func withLock(_ body: (inout (@Sendable (Logger.Level, String) -> Void)?) -> Void) {
+        lock.lock()
+        defer { lock.unlock() }
+        body(&sink)
+    }
+}
+#endif
 
 private extension Logger.Level {
     /// Maps the backend-independent level onto the unified logging type.
