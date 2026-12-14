@@ -66,6 +66,12 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
     /// the user turning Bluetooth off (handled by the prerequisite flow). Carries the
     /// original `SessionError` so its `errorDescription` can be used as the analytics reason.
     case bluetoothConnection(SessionError)
+    /// The verifier's request did not include the portrait attribute. Carries the
+    /// original `SessionError` so its `errorDescription` is the analytics reason.
+    case portraitMissing(SessionError)
+    /// The verifier's request contained more than two `age_over_NN` attributes.
+    /// Carries the original `SessionError` for the analytics reason.
+    case tooManyAgeAttributes(SessionError)
     /// Catch-all "Sharing is currently unavailable" screen, for failures with no
     /// dedicated error screen.
     case generic
@@ -81,8 +87,9 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
     /// `.generic(String)` and `.unknown` use the generic error screen,
     /// `.readerAuthenticationFailed` uses the ReaderAuth error screen,
     /// `.bluetoothTurnedOff` uses the Bluetooth-off error screen,
-    /// `.transportError` uses the Bluetooth connection error screen; every
-    /// other error stays on its existing screen via `.legacy`.
+    /// `.transportError` uses the Bluetooth connection error screen,
+    /// `.portraitMissing` and `.tooManyAgeAttributes` use their invalid request
+    /// screens; every other error stays on its existing screen via `.legacy`.
     init(_ error: SessionError) {
         switch error {
         case .generic, .unknown:
@@ -93,6 +100,10 @@ public enum FailureCategory: Equatable, Hashable, Sendable {
             self = .bluetoothTurnedOff
         case .transportError:
             self = .bluetoothConnection(error)
+        case .portraitMissing:
+            self = .portraitMissing(error)
+        case .tooManyAgeAttributes:
+            self = .tooManyAgeAttributes(error)
         default:
             self = .legacy(error)
         }

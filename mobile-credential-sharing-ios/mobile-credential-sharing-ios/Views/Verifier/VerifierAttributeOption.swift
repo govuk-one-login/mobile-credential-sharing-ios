@@ -10,6 +10,7 @@ enum VerifierAttributeOption: CaseIterable {
     case portraitNameRetainAndAgeOver18
     case nameMissingPortrait
     case nameTitleRetainAndAgeOver23
+    case portraitAndThreeAgeOvers
 
     static let `default`: VerifierAttributeOption = .portraitAndAgeOver21
 
@@ -23,6 +24,8 @@ enum VerifierAttributeOption: CaseIterable {
             return "Name (Missing Photo)"
         case .nameTitleRetainAndAgeOver23:
             return "Name + Title (Retain) and Age Over 23"
+        case .portraitAndThreeAgeOvers:
+            return "Photo and 3 Age Over (18, 21, 25)"
         }
     }
 
@@ -58,6 +61,15 @@ enum VerifierAttributeOption: CaseIterable {
                 ],
                 gbMdlAttributes: [
                     .init(attribute: .title, intentToRetain: true)
+                ]
+            )
+        case .portraitAndThreeAgeOvers:
+            return AttributeGroup(
+                mdlAttributes: [
+                    .init(attribute: .portrait, intentToRetain: false),
+                    .init(attribute: .ageOver(18), intentToRetain: false),
+                    .init(attribute: .ageOver(21), intentToRetain: false),
+                    .init(attribute: .ageOver(25), intentToRetain: false)
                 ]
             )
         }

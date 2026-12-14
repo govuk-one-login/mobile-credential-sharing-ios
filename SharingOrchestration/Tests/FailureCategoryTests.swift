@@ -54,6 +54,44 @@ struct FailureCategoryTests {
         #expect(FailureCategory(.transportError) == .bluetoothConnection(.transportError))
     }
 
+    @Test("portraitMissing maps to the portraitMissing category carrying the error")
+    func portraitMissingMapsToPortraitMissing() {
+        #expect(FailureCategory(.portraitMissing) == .portraitMissing(.portraitMissing))
+    }
+
+    @Test("tooManyAgeAttributes maps to the tooManyAgeAttributes category carrying the error")
+    func tooManyAgeAttributesMapsToTooManyAgeAttributes() {
+        #expect(FailureCategory(.tooManyAgeAttributes) == .tooManyAgeAttributes(.tooManyAgeAttributes))
+    }
+
+    @Test("failed(_:) for portraitMissing carries its error description for analytics")
+    func failedHelperForPortraitMissingCarriesDescription() {
+        #expect(
+            HolderSessionState.failed(.portraitMissing) == .failed(
+                presentation: ResolutionPresentation(
+                    result: .failed(
+                        .portraitMissing(.portraitMissing),
+                        errorDescription: "The received request did not include the portrait attribute"
+                    )
+                )
+            )
+        )
+    }
+
+    @Test("failed(_:) for tooManyAgeAttributes carries its error description for analytics")
+    func failedHelperForTooManyAgeAttributesCarriesDescription() {
+        #expect(
+            HolderSessionState.failed(.tooManyAgeAttributes) == .failed(
+                presentation: ResolutionPresentation(
+                    result: .failed(
+                        .tooManyAgeAttributes(.tooManyAgeAttributes),
+                        errorDescription: "The received request contained more than two age_over_NN attributes"
+                    )
+                )
+            )
+        )
+    }
+
     // MARK: - HolderSessionState.failed(_:)
 
     @Test("failed(_:) builds a presentation with the mapped category and the error description")

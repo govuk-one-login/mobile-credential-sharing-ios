@@ -2106,7 +2106,7 @@ struct HolderOrchestratorTests {
         
         // Then
         #expect(mockBluetoothTransport.didCallSendSessionData == true)
-        #expect(mockDelegate.stateToRender?.kind == .failed)
+        #expect(mockDelegate.stateToRender == .failed(.tooManyAgeAttributes))
         #expect(mockCryptoService.passedDeviceResponse?.documents == nil)
         #expect(mockCryptoService.passedDeviceResponse?.status == .generalError)
     }
@@ -2147,7 +2147,7 @@ struct HolderOrchestratorTests {
 
         // Then - full termination sequence completed
         #expect(mockBluetoothTransport.didCallSendGattEnd == true)
-        #expect(mockDelegate.stateToRender == .failed(.policyViolation(reason: "portraitNotRequested")))
+        #expect(mockDelegate.stateToRender == .failed(.portraitMissing))
     }
 
     // MARK: - userApprovedConsent

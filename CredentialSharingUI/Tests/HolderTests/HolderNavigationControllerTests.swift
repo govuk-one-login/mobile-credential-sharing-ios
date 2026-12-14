@@ -616,6 +616,66 @@ struct HolderNavigationControllerTests {
         #expect(sut.isModalInPresentation == true)
     }
 
+    @Test("orchestrator didUpdateState .failed(.portraitMissing) pushes the missing portrait error screen")
+    func failedPortraitMissingPushesMissingPortraitScreen() throws {
+        // Given
+        let analyticsService = MockSharingAnalyticsService()
+        let sut = HolderNavigationController(
+            orchestrator: mockOrchestrator,
+            analyticsService: analyticsService
+        )
+        _ = sut.view
+
+        // When
+        sut.orchestrator(didUpdateState: .failed(.portraitMissing))
+
+        // Then
+        let errorScreen = try #require(sut.viewControllers.last as? ResolutionFailureViewController)
+        let viewModel = errorScreen.failureViewModel
+        #expect(viewModel.title.value == "Invalid request")
+        #expect(
+            viewModel.movableFooter.compactMap { ($0 as? GDSButtonViewModel)?.accessibilityIdentifier }
+                == ["missing-portrait-go-back-button"]
+        )
+        if case .action(let didAppear)? = viewModel.didAppear { didAppear() }
+        #expect(analyticsService.trackedScreens == [.missingPortraitError])
+        #expect(analyticsService.trackedErrorDescriptions == [
+            "The received request did not include the portrait attribute"
+        ])
+        sut.navigationController(sut, willShow: errorScreen, animated: false)
+        #expect(sut.isModalInPresentation == true)
+    }
+
+    @Test("orchestrator didUpdateState .failed(.tooManyAgeAttributes) pushes the too many age attributes error screen")
+    func failedTooManyAgeAttributesPushesTooManyAgeAttributesScreen() throws {
+        // Given
+        let analyticsService = MockSharingAnalyticsService()
+        let sut = HolderNavigationController(
+            orchestrator: mockOrchestrator,
+            analyticsService: analyticsService
+        )
+        _ = sut.view
+
+        // When
+        sut.orchestrator(didUpdateState: .failed(.tooManyAgeAttributes))
+
+        // Then
+        let errorScreen = try #require(sut.viewControllers.last as? ResolutionFailureViewController)
+        let viewModel = errorScreen.failureViewModel
+        #expect(viewModel.title.value == "Invalid request")
+        #expect(
+            viewModel.movableFooter.compactMap { ($0 as? GDSButtonViewModel)?.accessibilityIdentifier }
+                == ["too-many-age-attributes-go-back-button"]
+        )
+        if case .action(let didAppear)? = viewModel.didAppear { didAppear() }
+        #expect(analyticsService.trackedScreens == [.tooManyAgeAttributesError])
+        #expect(analyticsService.trackedErrorDescriptions == [
+            "The received request contained more than two age_over_NN attributes"
+        ])
+        sut.navigationController(sut, willShow: errorScreen, animated: false)
+        #expect(sut.isModalInPresentation == true)
+    }
+
     // MARK: - Cancel Button Tests
 
     @Test("Legacy UIKit screens receive a container Cancel button")

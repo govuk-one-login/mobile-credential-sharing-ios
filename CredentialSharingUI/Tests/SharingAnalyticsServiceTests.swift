@@ -18,6 +18,8 @@ struct SharingScreenTests {
         #expect(SharingScreen.unfulfillableRequest.screenClass == .resolution)
         #expect(SharingScreen.unfulfillableRequest.title.key == "unfulfillableRequestTitle")
         #expect(SharingScreen.bluetoothConnectionError.id == "c70e0a2f-7818-4561-b41a-7dc8528856ae")
+        #expect(SharingScreen.missingPortraitError.id == "2e6818ed-58bc-4b95-8e68-1e558dd441d0")
+        #expect(SharingScreen.tooManyAgeAttributesError.id == "a4b6baab-0f41-44e2-8452-8e37a53eb538")
         // Legacy placeholder id, used by `ErrorViewController` until its failures migrate.
         #expect(SharingScreen.error.id == "0000")
     }
@@ -32,6 +34,8 @@ struct SharingScreenTests {
         #expect(SharingScreen.readerAuthError.screenClass == .resolution)
         #expect(SharingScreen.bluetoothOffError.screenClass == .resolution)
         #expect(SharingScreen.bluetoothConnectionError.screenClass == .resolution)
+        #expect(SharingScreen.missingPortraitError.screenClass == .resolution)
+        #expect(SharingScreen.tooManyAgeAttributesError.screenClass == .resolution)
         #expect(SharingScreen.error.screenClass == .error)
     }
 
@@ -44,6 +48,8 @@ struct SharingScreenTests {
         #expect(SharingScreen.readerAuthError.title.key == "readerAuthErrorTitle")
         #expect(SharingScreen.bluetoothOffError.title.key == "bluetoothOffErrorTitle")
         #expect(SharingScreen.bluetoothConnectionError.title.key == "bluetoothConnectionErrorTitle")
+        #expect(SharingScreen.missingPortraitError.title.key == "missingPortraitErrorTitle")
+        #expect(SharingScreen.tooManyAgeAttributesError.title.key == "tooManyAgeAttributesErrorTitle")
         #expect(SharingScreen.error.title.key == "error")
     }
 

@@ -100,21 +100,21 @@ public struct IssuerSignedFilter {
     // MARK: - Request Validation
 
     /// Validates request-level policies that apply across all namespaces before
-    /// any filtering: at most two `age_over_NN` elements may be requested, and a
-    /// portrait must always be requested.
+    /// any filtering: a portrait must always be requested, and at most two
+    /// `age_over_NN` elements may be requested.
     private func validateRequest(_ requestedNameSpaces: [NameSpace]) throws {
         let allElements = requestedNameSpaces.flatMap(\.elements)
+
+        let portraitRequested = allElements.contains { $0.identifier == Self.portraitIdentifier }
+        guard portraitRequested else {
+            throw IssuerSignedFilterError.portraitNotRequested
+        }
 
         let totalAgeOverCount = allElements.filter {
             $0.identifier.wholeMatch(of: Self.ageOverPattern) != nil
         }.count
         guard totalAgeOverCount <= 2 else {
             throw IssuerSignedFilterError.exceededAgeOverLimit
-        }
-
-        let portraitRequested = allElements.contains { $0.identifier == Self.portraitIdentifier }
-        guard portraitRequested else {
-            throw IssuerSignedFilterError.portraitNotRequested
         }
     }
 

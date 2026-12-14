@@ -360,6 +360,25 @@ struct IssuerSignedFilterTests {
         }
     }
 
+    @Test("Throws portraitNotRequested (not exceededAgeOverLimit) when >2 age_over_NN requested and no portrait")
+    func portraitMissingTakesPrecedenceOverTooManyAgeAttributes() throws {
+        let credential = makeCredential(nameSpaces: [
+            standardNameSpace: [
+                makeItemBytes(identifier: "age_over_18", value: .boolean(true)),
+                makeItemBytes(identifier: "age_over_21", value: .boolean(true)),
+                makeItemBytes(identifier: "portrait", value: .byteString([0xFF, 0xD8]))
+            ]
+        ])
+        let requestedNS = try makeNameSpace(
+            name: standardNameSpace,
+            elements: [("age_over_15", false), ("age_over_18", false), ("age_over_21", false)]
+        )
+
+        #expect(throws: IssuerSignedFilterError.portraitNotRequested) {
+            try sut.filter(parsedCredential: credential, requestedNameSpaces: [requestedNS])
+        }
+    }
+
     // MARK: - Age Over De-duplication (DCMAW-23810)
 
     /// Credential with age_over_18 = true; two requests both resolve to age_over_18.

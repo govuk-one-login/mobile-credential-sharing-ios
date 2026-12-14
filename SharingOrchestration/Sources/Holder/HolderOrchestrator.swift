@@ -543,9 +543,9 @@ public class HolderOrchestrator: @MainActor HolderOrchestratorProtocol {
             case .noMatchingNameSpaces, .noMatchingAttributes:
                 initiateTermination(deviceResponseStatus: .ok, then: .unfulfillableRequest)
             case .exceededAgeOverLimit:
-                initiateTermination(deviceResponseStatus: .generalError, then: .failed(.invalidDeviceRequest))
+                initiateTermination(deviceResponseStatus: .generalError, then: .failed(.tooManyAgeAttributes))
             case .portraitNotRequested:
-                initiateTermination(deviceResponseStatus: .generalError, then: .failed(.policyViolation(reason: "portraitNotRequested")))
+                initiateTermination(deviceResponseStatus: .generalError, then: .failed(.portraitMissing))
             }
         } catch {
             handleTermination(with: error)
