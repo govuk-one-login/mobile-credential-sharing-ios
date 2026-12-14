@@ -45,12 +45,12 @@ struct WalkthroughStepTests {
 
     @Test("There are three educational steps")
     func sampleCount() {
-        #expect(WalkthroughStep.samples.count == 3)
+        #expect(WalkthroughStep.steps.count == 3)
     }
 
     @Test("Steps appear in the designed order with their titles")
     func sampleTitlesInOrder() throws {
-        let titles = try WalkthroughStep.samples.map { step -> String in
+        let titles = try WalkthroughStep.steps.map { step -> String in
             let screen = try #require(makePage(step))
             let title = Helpers.allLabelTexts(in: screen.view)
             return try #require(title.first { expectedTitles.contains($0) })
@@ -60,7 +60,7 @@ struct WalkthroughStepTests {
 
     @Test("Each step shows its image from the asset catalog")
     func sampleImagesLoad() throws {
-        for step in WalkthroughStep.samples {
+        for step in WalkthroughStep.steps {
             let screen = try #require(makePage(step))
             let imageView = try #require(
                 Helpers.view(withIdentifier: "walkthrough-page-image", in: screen.view) as? UIImageView
@@ -73,7 +73,7 @@ struct WalkthroughStepTests {
 
     @Test("Each step shows body text")
     func sampleBodyText() throws {
-        for step in WalkthroughStep.samples {
+        for step in WalkthroughStep.steps {
             let screen = try #require(makePage(step))
             let body = try #require(
                 Helpers.view(withIdentifier: "walkthrough-page-body", in: screen.view) as? UILabel

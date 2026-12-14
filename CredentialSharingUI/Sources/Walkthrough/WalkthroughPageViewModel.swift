@@ -4,6 +4,12 @@ import UIKit
 /// A scrolling GDSScreen page with the walkthrough's button as its movable footer.
 @MainActor
 struct WalkthroughPageViewModel: GDSScreenViewModel {
+    private static let goldenRatio: CGFloat = 1.618
+    private static var maxImageHeight: CGFloat {
+        let bounds = UIScreen.main.bounds
+        return min(bounds.width, bounds.height) / goldenRatio
+    }
+
     let screenStyle: GDSScreenStyle = .top
     let body: [any ContentViewModel]
     let movableFooter: [any ContentViewModel]
@@ -19,8 +25,9 @@ struct WalkthroughPageViewModel: GDSScreenViewModel {
         )
         let imageModel = GDSImageViewModel(
             image: image,
+            imageHeightConstraint: Self.maxImageHeight,
             accessibilityIdentifier: "walkthrough-page-image",
-            verticalPadding: .vertical(DesignSystem.Spacing.default),
+            verticalPadding: .vertical(0),
             horizontalPadding: .horizontal(DesignSystem.Spacing.default)
         )
         let textModel = GDSTextViewModel(
@@ -35,7 +42,7 @@ struct WalkthroughPageViewModel: GDSScreenViewModel {
 
 // Placeholder copy until Product & Design confirm the final wording.
 extension WalkthroughStep {
-    static let samples: [WalkthroughStep] = [
+    static let steps: [WalkthroughStep] = [
         .page(imageName: "walkthroughStep1Image", titleKey: "walkthroughStep1Title", textKey: "walkthroughStep1Body"),
         .page(imageName: "walkthroughStep2Image", titleKey: "walkthroughStep2Title", textKey: "walkthroughStep2Body"),
         .page(imageName: "walkthroughStep3Image", titleKey: "walkthroughStep3Title", textKey: "walkthroughStep3Body")
