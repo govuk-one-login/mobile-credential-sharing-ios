@@ -14,7 +14,19 @@ class HolderViewController: UITableViewController {
         restorationIdentifier = "HolderViewController"
         title = "Holder"
         navigationItem.largeTitleDisplayMode = .always
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            title: "Walkthrough",
+            primaryAction: UIAction { [weak self] _ in self?.showWalkthrough() }
+        )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+    }
+
+    private func showWalkthrough() {
+        let walkthrough = SharingWalkthrough.makeViewController(
+            onComplete: { [weak self] in self?.dismiss(animated: true) },
+            onExit: { [weak self] in self?.dismiss(animated: true) }
+        )
+        present(walkthrough, animated: true)
     }
 
     // MARK: - UITableViewDataSource
