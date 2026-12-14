@@ -1,8 +1,8 @@
 import UIKit
 
 /// Spike: shows logs captured by `OnDeviceLogStore` in two tabs.
-/// - High level: `.info` and above.
-/// - Granular: everything, including `.debug`.
+/// - Analysis: step timings derived by `LogAnalyzer`.
+/// - Granular: every captured log line (the default).
 final class LogViewerViewController: UIViewController {
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()
@@ -11,10 +11,14 @@ final class LogViewerViewController: UIViewController {
     }()
 
     private let store = OnDeviceLogStore.shared
-    private let segmentedControl = UISegmentedControl(items: ["High level", "Granular"])
+    private let segmentedControl = UISegmentedControl(items: ["Analysis", "Granular"])
     private let tableView = UITableView(frame: .zero, style: .plain)
+    private let analysisTableView = UITableView(frame: .zero, style: .insetGrouped)
     private let emptyLabel = UILabel()
     private var rows: [LogEntry] = []
+    private var sections: [LogAnalyzer.Section] = []
+
+    private var isShowingAnalysis: Bool { segmentedControl.selectedSegmentIndex == 0 }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -28,7 +32,7 @@ final class LogViewerViewController: UIViewController {
             barButtonSystemItem: .done, target: self, action: #selector(doneTapped)
         )
 
-        segmentedControl.selectedSegmentIndex = 0
+        segmentedControl.selectedSegmentIndex = 1
         segmentedControl.addTarget(self, action: #selector(tabChanged), for: .valueChanged)
         segmentedControl.translatesAutoresizingMaskIntoConstraints = false
 
@@ -40,6 +44,10 @@ final class LogViewerViewController: UIViewController {
         tableView.register(LogEntryCell.self, forCellReuseIdentifier: LogEntryCell.reuseIdentifier)
         tableView.translatesAutoresizingMaskIntoConstraints = false
 
+        analysisTableView.dataSource = self
+        analysisTableView.allowsSelection = false
+        analysisTableView.translatesAutoresizingMaskIntoConstraints = false
+
         emptyLabel.text = "No logs yet"
         emptyLabel.font = .preferredFont(forTextStyle: .body)
         emptyLabel.textColor = .secondaryLabel
@@ -47,6 +55,7 @@ final class LogViewerViewController: UIViewController {
 
         view.addSubview(segmentedControl)
         view.addSubview(tableView)
+        view.addSubview(analysisTableView)
         view.addSubview(emptyLabel)
         NSLayoutConstraint.activate([
             segmentedControl.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 8),
@@ -56,6 +65,10 @@ final class LogViewerViewController: UIViewController {
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            analysisTableView.topAnchor.constraint(equalTo: tableView.topAnchor),
+            analysisTableView.leadingAnchor.constraint(equalTo: tableView.leadingAnchor),
+            analysisTableView.trailingAnchor.constraint(equalTo: tableView.trailingAnchor),
+            analysisTableView.bottomAnchor.constraint(equalTo: tableView.bottomAnchor),
             emptyLabel.centerXAnchor.constraint(equalTo: tableView.centerXAnchor),
             emptyLabel.centerYAnchor.constraint(equalTo: tableView.centerYAnchor)
         ])
@@ -74,9 +87,15 @@ final class LogViewerViewController: UIViewController {
 
     private func reload(scrollToEnd: Bool = false) {
         let wasAtBottom = tableView.contentOffset.y + tableView.bounds.height >= tableView.contentSize.height - 40
-        rows = segmentedControl.selectedSegmentIndex == 0
-            ? store.entries.filter { $0.level.rawValue >= LogEntry.Level.info.rawValue }
-            : store.entries
+        tableView.isHidden = isShowingAnalysis
+        analysisTableView.isHidden = !isShowingAnalysis
+        if isShowingAnalysis {
+            sections = LogAnalyzer.analyze(store.entries)
+            emptyLabel.isHidden = true
+            analysisTableView.reloadData()
+            return
+        }
+        rows = store.entries
         emptyLabel.isHidden = !rows.isEmpty
         tableView.reloadData()
         guard !rows.isEmpty, scrollToEnd || wasAtBottom else { return }
@@ -92,11 +111,22 @@ final class LogViewerViewController: UIViewController {
 }
 
 extension LogViewerViewController: UITableViewDataSource {
+    func numberOfSections(in tableView: UITableView) -> Int {
+        tableView === analysisTableView ? sections.count : 1
+    }
+
+    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        tableView === analysisTableView ? sections[section].heading : nil
+    }
+
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        rows.count
+        tableView === analysisTableView ? sections[section].rows.count : rows.count
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+        if tableView === analysisTableView {
+            return analysisCell(for: sections[indexPath.section].rows[indexPath.row])
+        }
         let cell = tableView.dequeueReusableCell(
             withIdentifier: LogEntryCell.reuseIdentifier, for: indexPath
         )
@@ -107,6 +137,23 @@ extension LogViewerViewController: UITableViewDataSource {
                 isAlternate: indexPath.row.isMultiple(of: 2)
             )
         }
+        return cell
+    }
+}
+
+private extension LogViewerViewController {
+    func analysisCell(for row: LogAnalyzer.Row) -> UITableViewCell {
+        let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
+        var content = cell.defaultContentConfiguration()
+        content.text = row.isHeadline ? row.title : "    \(row.title)"
+        content.secondaryText = row.value
+        content.textProperties.font = row.isHeadline ? .preferredFont(forTextStyle: .headline) : .preferredFont(forTextStyle: .subheadline)
+        content.textProperties.color = row.isHeadline ? .label : .secondaryLabel
+        content.secondaryTextProperties.font = .monospacedSystemFont(ofSize: row.isHeadline ? 16 : 14, weight: row.isHeadline ? .bold : .regular)
+        content.secondaryTextProperties.color = row.value == "In progress" ? .systemOrange
+            : row.value == "Did not complete" ? .systemRed
+            : row.value == "–" ? .tertiaryLabel : .label
+        cell.contentConfiguration = content
         return cell
     }
 }

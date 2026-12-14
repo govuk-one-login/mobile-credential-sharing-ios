@@ -2,6 +2,7 @@ import CredentialSharingUI
 import Foundation
 import GDSAnalytics
 import Logging
+import SharingLogging
 
 struct GDSSharingAnalyticsAdapter: SharingAnalyticsService {
     var analyticsService: AnalyticsService
@@ -12,6 +13,8 @@ struct GDSSharingAnalyticsAdapter: SharingAnalyticsService {
     }
     
     func trackScreen(_ screen: SharingScreen, with errorDescription: String?) {
+        // Language-independent screen log, used by the on-device log analysis.
+        Logger.log("Analytics screen: \(screen.title.key) [\(screen.screenClass.rawValue)]")
         var loggableScreen: any LoggableScreen
         var parameters: [String: String]
         if let errorDescription {
@@ -40,6 +43,8 @@ struct GDSSharingAnalyticsAdapter: SharingAnalyticsService {
     }
     
     func trackEvent(_ event: SharingEvent) {
+        // Language-independent button log, used by the on-device log analysis.
+        Logger.log("Analytics event: \(event.rawValue)")
         let buttonEvent = ButtonEvent(
             textKey: event.title.key,
             variableKeys: event.title.substitutions,
