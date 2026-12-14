@@ -6,16 +6,6 @@ struct LogEntry {
     enum Level: Int {
         case debug, info, notice, error, fault
 
-        init(_ level: Logger.Level) {
-            switch level {
-            case .debug: self = .debug
-            case .info: self = .info
-            case .default: self = .notice
-            case .error: self = .error
-            case .fault: self = .fault
-            }
-        }
-
         var label: String {
             switch self {
             case .debug: return "DEBUG"
@@ -23,6 +13,16 @@ struct LogEntry {
             case .notice: return "DEFAULT"
             case .error: return "ERROR"
             case .fault: return "FAULT"
+            }
+        }
+
+        init(_ level: Logger.Level) {
+            switch level {
+            case .debug: self = .debug
+            case .info: self = .info
+            case .default: self = .notice
+            case .error: self = .error
+            case .fault: self = .fault
             }
         }
     }

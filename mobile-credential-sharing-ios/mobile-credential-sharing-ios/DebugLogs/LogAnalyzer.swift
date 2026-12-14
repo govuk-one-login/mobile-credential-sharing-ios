@@ -34,11 +34,6 @@ enum LogAnalyzer {
 
     private static let screenPrefix = "Analytics screen: "
 
-    /// Resolution and error screens end the holder journey.
-    private static func isFinalHolderScreen(_ message: String) -> Bool {
-        message.hasPrefix(screenPrefix) && (message.hasSuffix("[RESOLUTION]") || message.hasSuffix("[ERROR]"))
-    }
-
     // MARK: - Anchor definitions (edit here if a log message changes)
 
     static let metrics: [Metric] = [
@@ -88,6 +83,11 @@ enum LogAnalyzer {
     ]
 
     // MARK: - Analysis
+
+    /// Resolution and error screens end the holder journey.
+    private static func isFinalHolderScreen(_ message: String) -> Bool {
+        message.hasPrefix(screenPrefix) && (message.hasSuffix("[RESOLUTION]") || message.hasSuffix("[ERROR]"))
+    }
 
     static func analyze(_ entries: [LogEntry]) -> [Section] {
         metrics.map { section(for: $0, entries: entries) }

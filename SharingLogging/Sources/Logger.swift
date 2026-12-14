@@ -51,14 +51,14 @@ public enum Logger {
     )
 
     #if DEBUG
+    private static let debugSink = LockedSink()
+
     /// SPIKE, DEBUG builds only: receives every message passed to `log`
     /// (including `.private` ones, unredacted) so a host app can display
     /// logs on device. Compiled out of release builds.
     public static func setDebugSink(_ sink: (@Sendable (Level, String) -> Void)?) {
         debugSink.withLock { $0 = sink }
     }
-
-    private static let debugSink = LockedSink()
     #endif
 
     public static func log(
