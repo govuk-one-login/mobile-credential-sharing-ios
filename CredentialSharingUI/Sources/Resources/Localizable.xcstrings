@@ -2218,6 +2218,42 @@
         }
       }
     },
+    "walkthroughStep1ImageDescription" : {
+      "comment" : "Walkthrough step 1 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 1"
+          }
+        }
+      }
+    },
+    "walkthroughStep2ImageDescription" : {
+      "comment" : "Walkthrough step 2 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 2"
+          }
+        }
+      }
+    },
+    "walkthroughStep3ImageDescription" : {
+      "comment" : "Walkthrough step 3 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 3"
+          }
+        }
+      }
+    },
     "walkthroughStep1Body" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",

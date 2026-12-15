@@ -11,6 +11,24 @@ final class WalkthroughViewController: UIPageViewController {
 
     private var currentIndex = 0
     private var hasExited = false
+    private var isTransitioning = false
+
+    private lazy var backButton: UIBarButtonItem = {
+        let item = UIBarButtonItem(
+            title: nil,
+            image: UIImage(systemName: "chevron.backward"),
+            primaryAction: UIAction { [weak self] _ in self?.move(by: -1) },
+            menu: nil
+        )
+        item.accessibilityLabel = GDSLocalisedString(stringKey: "walkthroughBack", bundle: .module).value
+        item.accessibilityIdentifier = "walkthrough-back-button"
+        return item
+    }()
+
+    private lazy var closeButton = UIBarButtonItem(
+        title: exitButtonTitle,
+        primaryAction: UIAction { [weak self] _ in self?.exit() }
+    )
 
     init(
         steps: [WalkthroughStep],
@@ -61,7 +79,7 @@ final class WalkthroughViewController: UIPageViewController {
                         bundle: .module
                     )
                 ),
-                titleFont: DesignSystem.Font.Base.subheadline,
+                titleFont: DesignSystem.Font.Base.bodySemiBold,
                 textColor: DesignSystem.Color.Text.secondary,
                 alignment: .natural,
                 accessibilityIdentifier: "walkthrough-step-indicator",
@@ -72,7 +90,7 @@ final class WalkthroughViewController: UIPageViewController {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+    required init?(coder _: NSCoder) { fatalError("init(coder:) is not supported") }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -81,48 +99,55 @@ final class WalkthroughViewController: UIPageViewController {
         delegate = self
         isModalInPresentation = true
 
+        navigationItem.rightBarButtonItem = closeButton
         setViewControllers([pages[0]], direction: .forward, animated: false)
-        updateControls(isTransitioning: false)
+        updateControls()
     }
 
-    private func updateControls(isTransitioning: Bool) {
+    private func beginTransition() {
+        isTransitioning = true
+        updateControls()
+    }
+
+    /// Syncs to the visible page and re-enables the controls.
+    private func endTransition() {
+        if let visible = viewControllers?.first, let index = pages.firstIndex(of: visible) {
+            currentIndex = index
+        }
+        isTransitioning = false
+        updateControls()
+    }
+
+    private func updateControls() {
         for state in buttonStates {
             state.isEnabled = !isTransitioning
         }
 
-        if currentIndex > 0 {
-            let back = UIBarButtonItem(
-                title: nil,
-                image: UIImage(systemName: "chevron.backward"),
-                primaryAction: UIAction { [weak self] _ in self?.move(by: -1) },
-                menu: nil
-            )
-            back.accessibilityLabel = GDSLocalisedString(stringKey: "walkthroughBack", bundle: .module).value
-            back.accessibilityIdentifier = "walkthrough-back-button"
-            back.isEnabled = !isTransitioning
-            navigationItem.leftBarButtonItem = back
-        } else {
-            navigationItem.leftBarButtonItem = nil
+        backButton.isEnabled = !isTransitioning
+        let leftItem = currentIndex > 0 ? backButton : nil
+        // Reassign only on change so the Back button stays
+        if navigationItem.leftBarButtonItem !== leftItem {
+            navigationItem.leftBarButtonItem = leftItem
         }
-
-        navigationItem.rightBarButtonItem = UIBarButtonItem(
-            title: exitButtonTitle,
-            primaryAction: UIAction { [weak self] _ in self?.exit() }
-        )
     }
 
     private func move(by delta: Int) {
+        // Ignore repeat taps mid-transition.
+        guard !isTransitioning else { return }
         let target = currentIndex + delta
         guard pages.indices.contains(target) else { return }
-        updateControls(isTransitioning: true)
-        setViewControllers(
-            [pages[target]],
-            direction: delta > 0 ? .forward : .reverse,
-            animated: true
-        ) { [weak self] _ in
+        let direction: UIPageViewController.NavigationDirection = delta > 0 ? .forward : .reverse
+        beginTransition()
+        // Touches mid-animation halt the scroll and desync the pager, so block them.
+        view.isUserInteractionEnabled = false
+        setViewControllers([pages[target]], direction: direction, animated: true) { [weak self] finished in
             guard let self else { return }
-            self.currentIndex = target
-            self.updateControls(isTransitioning: false)
+            if !finished {
+                // Interrupted: snap to the target so the screen matches the pager's state.
+                self.setViewControllers([self.pages[target]], direction: direction, animated: false)
+            }
+            self.view.isUserInteractionEnabled = true
+            self.endTransition()
         }
     }
 
@@ -136,12 +161,12 @@ final class WalkthroughViewController: UIPageViewController {
 // MARK: - UIPageViewControllerDataSource
 
 extension WalkthroughViewController: UIPageViewControllerDataSource {
-    func pageViewController(_ pvc: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? {
+    func pageViewController(_: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? {
         guard let index = pages.firstIndex(of: viewController), index > 0 else { return nil }
         return pages[index - 1]
     }
 
-    func pageViewController(_ pvc: UIPageViewController, viewControllerAfter viewController: UIViewController) -> UIViewController? {
+    func pageViewController(_: UIPageViewController, viewControllerAfter viewController: UIViewController) -> UIViewController? {
         guard let index = pages.firstIndex(of: viewController), index < pages.count - 1 else { return nil }
         return pages[index + 1]
     }
@@ -150,20 +175,16 @@ extension WalkthroughViewController: UIPageViewControllerDataSource {
 // MARK: - UIPageViewControllerDelegate
 
 extension WalkthroughViewController: UIPageViewControllerDelegate {
-    func pageViewController(_ pvc: UIPageViewController, willTransitionTo pendingViewControllers: [UIViewController]) {
-        updateControls(isTransitioning: true)
+    func pageViewController(_: UIPageViewController, willTransitionTo _: [UIViewController]) {
+        beginTransition()
     }
 
     func pageViewController(
-        _ pvc: UIPageViewController,
-        didFinishAnimating finished: Bool,
-        previousViewControllers: [UIViewController],
-        transitionCompleted completed: Bool
+        _: UIPageViewController,
+        didFinishAnimating _: Bool,
+        previousViewControllers _: [UIViewController],
+        transitionCompleted _: Bool
     ) {
-        // A cancelled swipe (completed == false) stays on the old page.
-        if completed, let visible = pvc.viewControllers?.first, let index = pages.firstIndex(of: visible) {
-            currentIndex = index
-        }
-        updateControls(isTransitioning: false)
+        endTransition()
     }
 }

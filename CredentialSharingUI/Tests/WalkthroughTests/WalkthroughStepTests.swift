@@ -76,7 +76,7 @@ struct WalkthroughStepTests {
         for step in WalkthroughStep.steps {
             let screen = try #require(makePage(step))
             let body = try #require(
-                Helpers.view(withIdentifier: "walkthrough-page-body", in: screen.view) as? UILabel
+                Helpers.view(withIdentifier: "walkthrough-page-body-1", in: screen.view) as? UILabel
             )
             #expect(body.text?.isEmpty == false)
         }

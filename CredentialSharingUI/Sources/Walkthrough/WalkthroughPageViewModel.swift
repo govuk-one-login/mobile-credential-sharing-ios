@@ -15,7 +15,13 @@ struct WalkthroughPageViewModel: GDSScreenViewModel {
     let movableFooter: [any ContentViewModel]
     let footer: [any ContentViewModel] = []
 
-    init(image: UIImage, title: GDSLocalisedString, text: GDSLocalisedString, context: WalkthroughPageContext) {
+    init(
+        image: UIImage,
+        imageDescription: GDSLocalisedString,
+        title: GDSLocalisedString,
+        text: GDSLocalisedString,
+        context: WalkthroughPageContext
+    ) {
         let titleModel = GDSTextViewModel(
             title: title,
             titleFont: DesignSystem.Font.Base.largeTitleBold,
@@ -26,38 +32,24 @@ struct WalkthroughPageViewModel: GDSScreenViewModel {
         let imageModel = GDSImageViewModel(
             image: image,
             imageHeightConstraint: Self.maxImageHeight,
+            accessibilityLabel: imageDescription.value,
             accessibilityIdentifier: "walkthrough-page-image",
             verticalPadding: .vertical(0),
-            horizontalPadding: .horizontal(DesignSystem.Spacing.default)
+            horizontalPadding: .horizontal(0)
         )
-        let textModel = GDSTextViewModel(
-            title: text,
-            alignment: .natural,
-            accessibilityIdentifier: "walkthrough-page-body"
-        )
-        self.body = [context.stepIndicator, titleModel, imageModel, textModel]
-        self.movableFooter = context.footer
-    }
-}
-
-// Placeholder copy until Product & Design confirm the final wording.
-extension WalkthroughStep {
-    static let steps: [WalkthroughStep] = [
-        .page(imageName: "walkthroughStep1Image", titleKey: "walkthroughStep1Title", textKey: "walkthroughStep1Body"),
-        .page(imageName: "walkthroughStep2Image", titleKey: "walkthroughStep2Title", textKey: "walkthroughStep2Body"),
-        .page(imageName: "walkthroughStep3Image", titleKey: "walkthroughStep3Title", textKey: "walkthroughStep3Body")
-    ]
-
-    static func page(imageName: String, titleKey: String, textKey: String) -> WalkthroughStep {
-        WalkthroughStep { context in
-            GDSScreen(
-                viewModel: WalkthroughPageViewModel(
-                    image: UIImage(named: imageName, in: .module, compatibleWith: nil) ?? UIImage(),
-                    title: GDSLocalisedString(stringKey: titleKey, bundle: .module),
-                    text: GDSLocalisedString(stringKey: textKey, bundle: .module),
-                    context: context
+        // One element per paragraph so VoiceOver reads each separately.
+        let textModels = text.value
+            .components(separatedBy: "\n\n")
+            .filter { !$0.isEmpty }
+            .enumerated()
+            .map { index, paragraph in
+                GDSTextViewModel(
+                    title: GDSLocalisedString(stringLiteral: paragraph),
+                    alignment: .natural,
+                    accessibilityIdentifier: "walkthrough-page-body-\(index + 1)"
                 )
-            )
-        }
+            }
+        self.body = [context.stepIndicator, titleModel, imageModel] + textModels
+        self.movableFooter = context.footer
     }
 }

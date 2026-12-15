@@ -12,6 +12,7 @@ struct WalkthroughPageViewModelTests {
     private func makeViewModel(context: WalkthroughPageContext = Helpers.makeContext()) -> WalkthroughPageViewModel {
         WalkthroughPageViewModel(
             image: UIImage(),
+            imageDescription: GDSLocalisedString(stringLiteral: "Image description"),
             title: GDSLocalisedString(stringLiteral: "Page title"),
             text: GDSLocalisedString(stringLiteral: "Page text"),
             context: context
@@ -36,9 +37,32 @@ struct WalkthroughPageViewModelTests {
                 "walkthrough-step-indicator",
                 "walkthrough-page-title",
                 "walkthrough-page-image",
-                "walkthrough-page-body"
+                "walkthrough-page-body-1"
             ]
         )
+    }
+
+    @Test("Body copy is split into one element per paragraph")
+    func bodySplitIntoParagraphs() {
+        let viewModel = WalkthroughPageViewModel(
+            image: UIImage(),
+            imageDescription: GDSLocalisedString(stringLiteral: "Image description"),
+            title: GDSLocalisedString(stringLiteral: "Page title"),
+            text: GDSLocalisedString(stringLiteral: "One\n\nTwo\n\nThree"),
+            context: Helpers.makeContext()
+        )
+        #expect(
+            viewModel.body.dropFirst(3).map { $0.accessibilityIdentifier }
+                == ["walkthrough-page-body-1", "walkthrough-page-body-2", "walkthrough-page-body-3"]
+        )
+    }
+
+    @Test("The image is exposed to VoiceOver with its description")
+    func imageAccessibilityLabel() throws {
+        let sut = makeSUT()
+        let image = try #require(Helpers.view(withIdentifier: "walkthrough-page-image", in: sut.view))
+        #expect(image.isAccessibilityElement)
+        #expect(image.accessibilityLabel == "Image description")
     }
 
     @Test("The title carries the header accessibility trait")

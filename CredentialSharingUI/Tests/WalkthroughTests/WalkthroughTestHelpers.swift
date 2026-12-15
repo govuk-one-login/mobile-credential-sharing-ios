@@ -37,6 +37,7 @@ enum WalkthroughTestHelpers {
                 GDSScreen(
                     viewModel: WalkthroughPageViewModel(
                         image: UIImage(),
+                        imageDescription: GDSLocalisedString(stringLiteral: "Image \(index)"),
                         title: GDSLocalisedString(stringLiteral: "Title \(index)"),
                         text: GDSLocalisedString(stringLiteral: "Body \(index)"),
                         context: context
