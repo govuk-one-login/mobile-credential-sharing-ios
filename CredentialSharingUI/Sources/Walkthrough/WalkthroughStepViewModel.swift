@@ -3,7 +3,7 @@ import UIKit
 
 /// A scrolling GDSScreen page with the walkthrough's button as its movable footer.
 @MainActor
-struct WalkthroughPageViewModel: GDSScreenViewModel {
+struct WalkthroughStepViewModel: GDSScreenViewModel {
     private static let goldenRatio: CGFloat = 1.618
     private static var maxImageHeight: CGFloat {
         let bounds = UIScreen.main.bounds
@@ -20,7 +20,7 @@ struct WalkthroughPageViewModel: GDSScreenViewModel {
         imageDescription: GDSLocalisedString,
         title: GDSLocalisedString,
         text: GDSLocalisedString,
-        context: WalkthroughPageContext
+        context: WalkthroughStepContext
     ) {
         let titleModel = GDSTextViewModel(
             title: title,

@@ -2218,7 +2218,7 @@
         }
       }
     },
-    "walkthroughStep1ImageDescription" : {
+    "sharingWalkthroughStep1ImageDescription" : {
       "comment" : "Walkthrough step 1 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2230,7 +2230,7 @@
         }
       }
     },
-    "walkthroughStep2ImageDescription" : {
+    "sharingWalkthroughStep2ImageDescription" : {
       "comment" : "Walkthrough step 2 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2242,7 +2242,7 @@
         }
       }
     },
-    "walkthroughStep3ImageDescription" : {
+    "sharingWalkthroughStep3ImageDescription" : {
       "comment" : "Walkthrough step 3 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2254,7 +2254,7 @@
         }
       }
     },
-    "walkthroughStep1Body" : {
+    "sharingWalkthroughStep1Body" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2266,7 +2266,7 @@
         }
       }
     },
-    "walkthroughStep1Title" : {
+    "sharingWalkthroughStep1Title" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2278,7 +2278,7 @@
         }
       }
     },
-    "walkthroughStep2Body" : {
+    "sharingWalkthroughStep2Body" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2290,7 +2290,7 @@
         }
       }
     },
-    "walkthroughStep2Title" : {
+    "sharingWalkthroughStep2Title" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2302,7 +2302,7 @@
         }
       }
     },
-    "walkthroughStep3Body" : {
+    "sharingWalkthroughStep3Body" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {
@@ -2314,7 +2314,7 @@
         }
       }
     },
-    "walkthroughStep3Title" : {
+    "sharingWalkthroughStep3Title" : {
       "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
       "extractionState" : "manual",
       "localizations" : {

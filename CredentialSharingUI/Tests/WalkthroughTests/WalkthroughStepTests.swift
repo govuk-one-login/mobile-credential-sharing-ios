@@ -15,10 +15,10 @@ struct WalkthroughStepTests {
         "Share details needed for the check"
     ]
 
-    private func makePage(_ step: WalkthroughStep) -> GDSScreen? {
-        let page = step.makePage(Helpers.makeContext())
-        page.loadViewIfNeeded()
-        return page as? GDSScreen
+    private func makeScreen(_ step: WalkthroughStep) -> GDSScreen? {
+        let controller = step.makeViewController(Helpers.makeContext())
+        controller.loadViewIfNeeded()
+        return controller as? GDSScreen
     }
 
     // MARK: - Builder
@@ -26,8 +26,8 @@ struct WalkthroughStepTests {
     @Test("A step's builder returns a GDSScreen showing the context it was given")
     func builderUsesContext() throws {
         let step = try #require(Helpers.makeSteps(count: 1).first)
-        let screen = try #require(makePage(step))
-        let viewModel = try #require(screen.viewModel as? WalkthroughPageViewModel)
+        let screen = try #require(makeScreen(step))
+        let viewModel = try #require(screen.viewModel as? WalkthroughStepViewModel)
 
         #expect(viewModel.body.first?.accessibilityIdentifier == Helpers.indicatorIdentifier)
         #expect(viewModel.movableFooter.count == 1)
@@ -38,20 +38,20 @@ struct WalkthroughStepTests {
         let step = try #require(Helpers.makeSteps(count: 1).first)
         let context = Helpers.makeContext()
 
-        #expect(step.makePage(context) !== step.makePage(context))
+        #expect(step.makeViewController(context) !== step.makeViewController(context))
     }
 
     // MARK: - Sample steps
 
     @Test("There are three educational steps")
     func sampleCount() {
-        #expect(WalkthroughStep.steps.count == 3)
+        #expect(SharingWalkthroughConfiguration.steps.count == 3)
     }
 
     @Test("Steps appear in the designed order with their titles")
     func sampleTitlesInOrder() throws {
-        let titles = try WalkthroughStep.steps.map { step -> String in
-            let screen = try #require(makePage(step))
+        let titles = try SharingWalkthroughConfiguration.steps.map { step -> String in
+            let screen = try #require(makeScreen(step))
             let title = Helpers.allLabelTexts(in: screen.view)
             return try #require(title.first { expectedTitles.contains($0) })
         }
@@ -60,8 +60,8 @@ struct WalkthroughStepTests {
 
     @Test("Each step shows its image from the asset catalog")
     func sampleImagesLoad() throws {
-        for step in WalkthroughStep.steps {
-            let screen = try #require(makePage(step))
+        for step in SharingWalkthroughConfiguration.steps {
+            let screen = try #require(makeScreen(step))
             let imageView = try #require(
                 Helpers.view(withIdentifier: "walkthrough-page-image", in: screen.view) as? UIImageView
             )
@@ -73,8 +73,8 @@ struct WalkthroughStepTests {
 
     @Test("Each step shows body text")
     func sampleBodyText() throws {
-        for step in WalkthroughStep.steps {
-            let screen = try #require(makePage(step))
+        for step in SharingWalkthroughConfiguration.steps {
+            let screen = try #require(makeScreen(step))
             let body = try #require(
                 Helpers.view(withIdentifier: "walkthrough-page-body-1", in: screen.view) as? UILabel
             )
@@ -90,12 +90,12 @@ struct WalkthroughStepTests {
             "walkthroughNext",
             "walkthroughBack",
             "walkthroughDone",
-            "walkthroughStep1Title",
-            "walkthroughStep1Body",
-            "walkthroughStep2Title",
-            "walkthroughStep2Body",
-            "walkthroughStep3Title",
-            "walkthroughStep3Body"
+            "sharingWalkthroughStep1Title",
+            "sharingWalkthroughStep1Body",
+            "sharingWalkthroughStep2Title",
+            "sharingWalkthroughStep2Body",
+            "sharingWalkthroughStep3Title",
+            "sharingWalkthroughStep3Body"
         ]
     )
     func stringsResolve(key: String) {

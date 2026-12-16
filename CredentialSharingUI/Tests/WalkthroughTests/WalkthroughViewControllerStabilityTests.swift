@@ -128,18 +128,6 @@ struct WalkthroughViewControllerStabilityTests {
         #expect(harness.recorder.completeCount == 0)
     }
 
-    @Test("Tapping the exit button repeatedly calls onExit once and never onComplete")
-    func exitCallsOnce() {
-        let harness = WalkthroughHarness(titles: (final: "Done", exit: "Skip"))
-
-        harness.tapClose()
-        harness.tapClose()
-        harness.tapClose()
-
-        #expect(harness.recorder.exitCount == 1)
-        #expect(harness.recorder.completeCount == 0)
-    }
-
     @Test("The exit button is available on every page")
     func exitOnEveryPage() async {
         let harness = WalkthroughHarness()

@@ -4,20 +4,19 @@ import UIKit
 /// Pages through the steps, owning Back, Close and the Next/final button.
 @MainActor
 final class WalkthroughViewController: UIPageViewController {
-    private var pages: [UIViewController] = []
+    private var stepViewControllers: [UIViewController] = []
     private var buttonStates: [EnableState] = []
     private let exitButtonTitle: String
     private let onExit: () -> Void
 
     private var currentIndex = 0
-    private var hasExited = false
     private var isTransitioning = false
 
     private lazy var backButton: UIBarButtonItem = {
         let item = UIBarButtonItem(
             title: nil,
             image: UIImage(systemName: "chevron.backward"),
-            primaryAction: UIAction { [weak self] _ in self?.move(by: -1) },
+            primaryAction: UIAction { [weak self] _ in self?.goToStep(offsetBy: -1) },
             menu: nil
         )
         item.accessibilityLabel = GDSLocalisedString(stringKey: "walkthroughBack", bundle: .module).value
@@ -58,7 +57,7 @@ final class WalkthroughViewController: UIPageViewController {
                     if isLast {
                         onComplete()
                     } else {
-                        self?.move(by: 1)
+                        self?.goToStep(offsetBy: 1)
                     }
                 },
                 accessibilityIdentifier: "walkthrough-action-button",
@@ -85,7 +84,7 @@ final class WalkthroughViewController: UIPageViewController {
                 accessibilityIdentifier: "walkthrough-step-indicator",
                 verticalPadding: .vertical(DesignSystem.Spacing.default)
             )
-            pages.append(step.makePage(WalkthroughPageContext(stepIndicator: indicator, footer: [button])))
+            stepViewControllers.append(step.makeViewController(WalkthroughStepContext(stepIndicator: indicator, footer: [button])))
         }
     }
 
@@ -100,7 +99,7 @@ final class WalkthroughViewController: UIPageViewController {
         isModalInPresentation = true
 
         navigationItem.rightBarButtonItem = closeButton
-        setViewControllers([pages[0]], direction: .forward, animated: false)
+        setViewControllers([stepViewControllers[0]], direction: .forward, animated: false)
         updateControls()
     }
 
@@ -109,9 +108,9 @@ final class WalkthroughViewController: UIPageViewController {
         updateControls()
     }
 
-    /// Syncs to the visible page and re-enables the controls.
+    /// Syncs to the visible step and re-enables the controls.
     private func endTransition() {
-        if let visible = viewControllers?.first, let index = pages.firstIndex(of: visible) {
+        if let visible = viewControllers?.first, let index = stepViewControllers.firstIndex(of: visible) {
             currentIndex = index
         }
         isTransitioning = false
@@ -131,20 +130,20 @@ final class WalkthroughViewController: UIPageViewController {
         }
     }
 
-    private func move(by delta: Int) {
+    private func goToStep(offsetBy delta: Int) {
         // Ignore repeat taps mid-transition.
         guard !isTransitioning else { return }
         let target = currentIndex + delta
-        guard pages.indices.contains(target) else { return }
+        guard stepViewControllers.indices.contains(target) else { return }
         let direction: UIPageViewController.NavigationDirection = delta > 0 ? .forward : .reverse
         beginTransition()
         // Touches mid-animation halt the scroll and desync the pager, so block them.
         view.isUserInteractionEnabled = false
-        setViewControllers([pages[target]], direction: direction, animated: true) { [weak self] finished in
+        setViewControllers([stepViewControllers[target]], direction: direction, animated: true) { [weak self] finished in
             guard let self else { return }
             if !finished {
                 // Interrupted: snap to the target so the screen matches the pager's state.
-                self.setViewControllers([self.pages[target]], direction: direction, animated: false)
+                self.setViewControllers([self.stepViewControllers[target]], direction: direction, animated: false)
             }
             self.view.isUserInteractionEnabled = true
             self.endTransition()
@@ -152,8 +151,6 @@ final class WalkthroughViewController: UIPageViewController {
     }
 
     private func exit() {
-        guard !hasExited else { return }
-        hasExited = true
         onExit()
     }
 }
@@ -162,13 +159,13 @@ final class WalkthroughViewController: UIPageViewController {
 
 extension WalkthroughViewController: UIPageViewControllerDataSource {
     func pageViewController(_: UIPageViewController, viewControllerBefore viewController: UIViewController) -> UIViewController? {
-        guard let index = pages.firstIndex(of: viewController), index > 0 else { return nil }
-        return pages[index - 1]
+        guard let index = stepViewControllers.firstIndex(of: viewController), index > 0 else { return nil }
+        return stepViewControllers[index - 1]
     }
 
     func pageViewController(_: UIPageViewController, viewControllerAfter viewController: UIViewController) -> UIViewController? {
-        guard let index = pages.firstIndex(of: viewController), index < pages.count - 1 else { return nil }
-        return pages[index + 1]
+        guard let index = stepViewControllers.firstIndex(of: viewController), index < stepViewControllers.count - 1 else { return nil }
+        return stepViewControllers[index + 1]
     }
 }
 

@@ -8,7 +8,7 @@ public enum SharingWalkthrough {
         onExit: @escaping @MainActor () -> Void
     ) -> UIViewController {
         let walkthrough = WalkthroughViewController(
-            steps: WalkthroughStep.steps,
+            steps: SharingWalkthroughConfiguration.steps,
             onComplete: onComplete,
             onExit: onExit
         )

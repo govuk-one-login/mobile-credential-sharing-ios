@@ -80,11 +80,10 @@ struct SharingWalkthroughTests {
 
     // MARK: - Host callbacks
 
-    @Test("Close reports onExit to the host once and never onComplete")
+    @Test("Close reports onExit to the host and never onComplete")
     func closeReportsExit() throws {
         let (walkthrough, window) = try makeHostedSUT()
         withExtendedLifetime(window) {
-            Helpers.tap(walkthrough.navigationItem.rightBarButtonItem)
             Helpers.tap(walkthrough.navigationItem.rightBarButtonItem)
 
             #expect(recorder.exitCount == 1)

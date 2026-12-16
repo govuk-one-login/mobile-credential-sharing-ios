@@ -14,8 +14,8 @@ enum WalkthroughTestHelpers {
     static let actionButtonIdentifier = "walkthrough-action-button"
     static let indicatorIdentifier = "walkthrough-step-indicator"
 
-    /// A page context like the one the walkthrough builds.
-    static func makeContext(indicator: String = "1 of 3", buttonTitle: String = "Next") -> WalkthroughPageContext {
+    /// A step context like the one the walkthrough builds.
+    static func makeContext(indicator: String = "1 of 3", buttonTitle: String = "Next") -> WalkthroughStepContext {
         let indicatorModel = GDSTextViewModel(
             title: GDSLocalisedString(stringLiteral: indicator),
             accessibilityIdentifier: indicatorIdentifier
@@ -27,15 +27,15 @@ enum WalkthroughTestHelpers {
             accessibilityIdentifier: actionButtonIdentifier,
             enableState: true
         )
-        return WalkthroughPageContext(stepIndicator: indicatorModel, footer: [button])
+        return WalkthroughStepContext(stepIndicator: indicatorModel, footer: [button])
     }
 
-    /// Steps whose pages read "Title n" / "Body n".
+    /// Steps whose view controllers read "Title n" / "Body n".
     static func makeSteps(count: Int) -> [WalkthroughStep] {
         (1...count).map { index in
             WalkthroughStep { context in
                 GDSScreen(
-                    viewModel: WalkthroughPageViewModel(
+                    viewModel: WalkthroughStepViewModel(
                         image: UIImage(),
                         imageDescription: GDSLocalisedString(stringLiteral: "Image \(index)"),
                         title: GDSLocalisedString(stringLiteral: "Title \(index)"),

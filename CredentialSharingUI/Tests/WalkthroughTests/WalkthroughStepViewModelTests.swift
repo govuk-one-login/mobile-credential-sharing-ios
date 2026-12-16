@@ -5,12 +5,12 @@ import UIKit
 @testable import CredentialSharingUI
 
 @MainActor
-@Suite("WalkthroughPageViewModel Tests")
-struct WalkthroughPageViewModelTests {
+@Suite("WalkthroughStepViewModel Tests")
+struct WalkthroughStepViewModelTests {
     private typealias Helpers = WalkthroughTestHelpers
 
-    private func makeViewModel(context: WalkthroughPageContext = Helpers.makeContext()) -> WalkthroughPageViewModel {
-        WalkthroughPageViewModel(
+    private func makeViewModel(context: WalkthroughStepContext = Helpers.makeContext()) -> WalkthroughStepViewModel {
+        WalkthroughStepViewModel(
             image: UIImage(),
             imageDescription: GDSLocalisedString(stringLiteral: "Image description"),
             title: GDSLocalisedString(stringLiteral: "Page title"),
@@ -44,7 +44,7 @@ struct WalkthroughPageViewModelTests {
 
     @Test("Body copy is split into one element per paragraph")
     func bodySplitIntoParagraphs() {
-        let viewModel = WalkthroughPageViewModel(
+        let viewModel = WalkthroughStepViewModel(
             image: UIImage(),
             imageDescription: GDSLocalisedString(stringLiteral: "Image description"),
             title: GDSLocalisedString(stringLiteral: "Page title"),
