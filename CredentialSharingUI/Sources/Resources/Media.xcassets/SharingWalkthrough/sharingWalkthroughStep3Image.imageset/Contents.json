@@ -15,7 +15,7 @@
       "scale" : "1x"
     },
     {
-      "filename" : "walkthrough-03-light.pdf",
+      "filename" : "sharingWalkthroughStep3Image-light.pdf",
       "idiom" : "universal",
       "scale" : "2x"
     },
@@ -26,7 +26,7 @@
           "value" : "dark"
         }
       ],
-      "filename" : "walkthrough-03-dark.pdf",
+      "filename" : "sharingWalkthroughStep3Image-dark.pdf",
       "idiom" : "universal",
       "scale" : "2x"
     },
