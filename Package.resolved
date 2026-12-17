@@ -1,5 +1,5 @@
 {
-  "originHash" : "53d4a0d0457fe8cb82469c357944aed4c4894f6496fb7bf5904ed366f97ad180",
+  "originHash" : "0ea91422ce600fc2de47c77c205671cbcfadf4b13e31f44fa8349ef50712b8b3",
   "pins" : [
     {
       "identity" : "mobile-ios-common",
@@ -11,12 +11,30 @@
       }
     },
     {
+      "identity" : "mobile-ios-networking",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/govuk-one-login/mobile-ios-networking",
+      "state" : {
+        "revision" : "47c3769c06494649fa09733ede0b2feccc4b71b5",
+        "version" : "4.7.0"
+      }
+    },
+    {
       "identity" : "mobile-ios-ui",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/govuk-one-login/mobile-ios-ui",
       "state" : {
         "revision" : "a81a39f7ca0151d08014cf9bfbe9df0a4b66c8e5",
         "version" : "3.2.1"
+      }
+    },
+    {
+      "identity" : "mobile-ios-utilities",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/govuk-one-login/mobile-ios-utilities",
+      "state" : {
+        "revision" : "677befeb0f0e0cfd5f9edc026d5e245668ec6c72",
+        "version" : "2.0.2"
       }
     },
     {
