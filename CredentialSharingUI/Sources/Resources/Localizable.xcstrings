@@ -2163,6 +2163,186 @@
           }
         }
       }
+    },
+    "walkthroughBack" : {
+      "comment" : "Walkthrough leading navigation button, shown from the second step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Yn ôl"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        }
+      }
+    },
+    "walkthroughDone" : {
+      "comment" : "Default title of the walkthrough's final button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Wedi gorffen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        }
+      }
+    },
+    "walkthroughNext" : {
+      "comment" : "Walkthrough bottom button shown before the final step.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nesaf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep1ImageDescription" : {
+      "comment" : "Walkthrough step 1 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 1"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep2ImageDescription" : {
+      "comment" : "Walkthrough step 2 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 2"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep3ImageDescription" : {
+      "comment" : "Walkthrough step 3 illustration VoiceOver description. Placeholder until content design confirm wording. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration for step 3"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep1Body" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You use your digital driving licence in a different way to your photocard licence.\n\nInstead of showing it to someone, you’ll tap the ‘Share’ button to share digitally.\n\nThat’s the only way to prove it’s genuine."
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep1Title" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share your licence, do not show it"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep2Body" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After tapping ‘Share’, you’ll show a QR code to the person checking your licence.\n\nThe QR code allows them to create a secure Bluetooth connection with you.\n\nTo connect, they must use a government approved app to scan your QR code."
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep2Title" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Bluetooth to connect securely"
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep3Body" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After connecting, you will not share your whole licence.\n\nThe person doing the check makes a list of the details they need and sends it to you.\n\nYou’ll review the list and agree to share just those details."
+          }
+        }
+      }
+    },
+    "sharingWalkthroughStep3Title" : {
+      "comment" : "Walkthrough placeholder copy. Welsh translation to be added.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share details needed for the check"
+          }
+        }
+      }
+    },
+    "walkthroughStepIndicator" : {
+      "comment" : "Walkthrough step indicator. %1$d is the current step, %2$d is the total number of steps.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "cy" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$d o %2$d"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$d of %2$d"
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
