@@ -33,7 +33,11 @@ final class MockCRLFetcher: CRLDataFetching, @unchecked Sendable {
 }
 
 /// Builds a provider from a temporary configuration plist. A `fetcher` of `nil` uses the default.
-func makeProvider(fetcher: (any CRLDataFetching)?, prefetchURLs: [String] = []) throws -> CRLProvider {
+func makeProvider(
+    fetcher: (any CRLDataFetching)?,
+    prefetchURLs: [String] = [],
+    now: @escaping @Sendable () -> Date = { Date() }
+) throws -> CRLProvider {
     let strings = prefetchURLs.map { "<string>\($0)</string>" }.joined()
     let plist = """
     <?xml version="1.0" encoding="UTF-8"?>
@@ -47,9 +51,9 @@ func makeProvider(fetcher: (any CRLDataFetching)?, prefetchURLs: [String] = []) 
     defer { try? FileManager.default.removeItem(at: file) }
 
     if let fetcher {
-        return try CRLProvider(configurationURL: file, fetcher: fetcher)
+        return try CRLProvider(configurationURL: file, fetcher: fetcher, now: now)
     }
-    return try CRLProvider(configurationURL: file)
+    return try CRLProvider(configurationURL: file, now: now)
 }
 
 /// Answers each network request from `responses`, in order, and keeps what it receives in a real
