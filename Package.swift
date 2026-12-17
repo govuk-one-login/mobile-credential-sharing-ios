@@ -83,7 +83,10 @@ let package = Package(
         ),
         .testTarget(
             name: "CRLProviderTests",
-            dependencies: ["CRLProvider"],
+            dependencies: [
+                "CRLProvider",
+                .product(name: "Networking", package: "mobile-ios-networking")
+            ],
             path: "CRLProvider/Tests"
         ),
         .target(
