@@ -36,8 +36,9 @@ struct ActionNeededCardViewModel {
             ),
             buttonAction: .action(onTap),
             accessibilityIdentifier: "action-needed-card-button",
-            // Plus the button's own 8pt top inset gives 24pt from the body text.
-            verticalPadding: .top(DesignSystem.Spacing.default),
+            // Plus the button's own 8pt top inset gives 16pt from the body text,
+            // matching the 16pt between the button and the bottom of the card.
+            verticalPadding: .top(DesignSystem.Spacing.small),
             horizontalPadding: .horizontal(Self.contentInset)
         )
 
