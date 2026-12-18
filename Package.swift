@@ -223,6 +223,7 @@ let package = Package(
                 "SharingBluetoothTransport",
                 "SharingCryptoService",
                 "SharingOrchestration",
+                "SharingPrerequisiteGate",
                 "SharingLogging",
                 "CredentialSharingTestFixtures",
                 .product(name: "DesignSystem", package: "mobile-ios-ui"),

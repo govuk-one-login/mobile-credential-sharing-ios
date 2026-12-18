@@ -8,6 +8,7 @@ class HolderViewController: UITableViewController {
 
     private let analyticsService: AnalyticsService = AnalyticsServiceProvider.shared
     private let credentials = MockCredential.allMocks
+    private let actionNeededCard = ActionNeededCard()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -19,6 +20,10 @@ class HolderViewController: UITableViewController {
             primaryAction: UIAction { [weak self] _ in self?.showWalkthrough() }
         )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.cellIdentifier)
+        // MARK: Temporary action needed card displayed on first screen
+        actionNeededCard.delegate = self
+        tableView.estimatedSectionFooterHeight = 100
+        tableView.sectionFooterHeight = UITableView.automaticDimension
     }
 
     private func showWalkthrough() {
@@ -41,7 +46,6 @@ class HolderViewController: UITableViewController {
         return cell
     }
 
-    // MARK: - UITableViewDelegate
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let selected = credentials[indexPath.row]
@@ -63,5 +67,22 @@ class HolderViewController: UITableViewController {
         }
         let journeyVC = presenter.viewControllerForSharingJourney()
         present(journeyVC, animated: true)
+    }
+    
+    // MARK: Temporary action needed card displayed on first screen
+    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
+        actionNeededCard
+    }
+}
+
+// TODO: DCMAW-00000 - Temporary - remove during Action Card tickets
+extension HolderViewController: ActionNeededCardDelegate {
+    func actionNeededCard(_ card: ActionNeededCard, didChangeVisibility isVisible: Bool) {
+        Logger.log("Action Needed card visible: \(isVisible)")
+        tableView.performBatchUpdates(nil) // re-measures the footer
+    }
+
+    func actionNeededCardDidTap(_ card: ActionNeededCard) {
+        Logger.log("Action Needed card tapped")
     }
 }
